@@ -1,0 +1,9 @@
+export const portfolioVisuals = {
+  portrait: "/manus-storage/mokhtar-portrait_78f6c80c.jpg",
+  logo: "/manus-storage/mokhtar-logo_907dba07.png",
+  blueprint: "/manus-storage/systems-blueprint_653dbdba.png",
+  weather: "/manus-storage/weather-station_fc2894df.png",
+  support: "/manus-storage/human-centered-support_f95f61e3.png",
+  grid: "/manus-storage/engineering-grid_8e87ce6a.png",
+  emcLogo: "/manus-storage/emc-logo_8386d5e3.jpg",
+} as const;

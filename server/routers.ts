@@ -4,7 +4,9 @@ import { systemRouter } from "./_core/systemRouter";
 import { z } from "zod";
 import { getPortfolioContent, savePortfolioContent } from "./db";
 import { portfolioContentSchema } from "./portfolioSchema";
-import { adminProcedure, publicProcedure, router } from "./_core/trpc";
+import { portfolioOwnerProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { canManagePortfolio } from "./portfolioAccess";
+import { ENV } from "./_core/env";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -21,7 +23,10 @@ export const appRouter = router({
   }),
   portfolio: router({
     get: publicProcedure.query(async () => (await getPortfolioContent()) ?? null),
-    update: adminProcedure.input(z.object({ content: portfolioContentSchema })).mutation(async ({ input }) => {
+    canEdit: protectedProcedure.query(({ ctx }) => ({
+      canEdit: canManagePortfolio({ userOpenId: ctx.user.openId, userRole: ctx.user.role, ownerOpenId: ENV.ownerOpenId }),
+    })),
+    update: portfolioOwnerProcedure.input(z.object({ content: portfolioContentSchema })).mutation(async ({ input }) => {
       await savePortfolioContent(input.content);
       return { success: true } as const;
     }),

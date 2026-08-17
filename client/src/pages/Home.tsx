@@ -26,16 +26,11 @@ import {
 import { useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { defaultPortfolioContent } from "@shared/portfolioContent";
+import { portfolioVisuals } from "@shared/portfolioVisuals";
 import { useTheme } from "@/contexts/ThemeContext";
 
-const portraitUrl = "/manus-storage/mokhtar-portrait_78f6c80c.jpg";
-const assets = {
-  logo: "/manus-storage/mokhtar-logo_907dba07.png",
-  blueprint: "/manus-storage/systems-blueprint_653dbdba.png",
-  weather: "/manus-storage/weather-station_fc2894df.png",
-  support: "/manus-storage/human-centered-support_f95f61e3.png",
-  grid: "/manus-storage/engineering-grid_8e87ce6a.png",
-};
+const portraitUrl = portfolioVisuals.portrait;
+const assets = portfolioVisuals;
 
 const navItems = [
   ["نبذة", "#about"],
@@ -222,7 +217,7 @@ export default function Home() {
             <details className="experience-card current" open>
               <summary>
                 <span className="experience-status"><i />العمل الحالي</span>
-                <span className="experience-mark">EMC</span>
+                <span className="experience-mark emc-mark"><img src={assets.emcLogo} alt="شعار EMC" /></span>
                 <span className="experience-role"><b>Technical Support Manager</b><small>Educational Mastar Central · مستقل</small></span>
                 <span className="experience-time"><b>مارس 2026 — الآن</b><small>اليمن · عن بُعد</small></span>
                 <ChevronDown aria-hidden="true" />
