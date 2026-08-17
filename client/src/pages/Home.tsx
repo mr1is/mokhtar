@@ -21,6 +21,7 @@ import {
   Sparkles,
   UserRoundCheck,
 } from "lucide-react";
+import { useEffect } from "react";
 
 const portraitUrl = "/manus-storage/mokhtar-portrait_78f6c80c.jpg";
 const profileLinks = {
@@ -58,14 +59,38 @@ function SectionLabel({ number, label }: { number: string; label: string }) {
 }
 
 export default function Home() {
+  useEffect(() => {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".experience-card"));
+
+    if (!("IntersectionObserver" in window)) {
+      cards.forEach((card) => card.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.18 },
+    );
+
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="portfolio-shell" dir="rtl">
       <header className="site-header">
         <a className="brand" href="#top" aria-label="العودة إلى بداية الصفحة">
           <img src={assets.logo} alt="رمز علامة مختار البرتاني" />
           <span>
-            <b>مختار البرتاني</b>
-            <small>Software Engineer</small>
+            <b dir="ltr">mr1is</b>
+            <small>PORTFOLIO / 2026</small>
           </span>
         </a>
 
