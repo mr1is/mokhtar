@@ -17,11 +17,12 @@ import {
   MapPin,
   MessageCircle,
   Headphones,
+  Send,
   ServerCog,
   Sparkles,
   UserRoundCheck,
 } from "lucide-react";
-import { useEffect } from "react";
+import { FormEvent, useEffect } from "react";
 
 const portraitUrl = "/manus-storage/mokhtar-portrait_78f6c80c.jpg";
 const profileLinks = {
@@ -83,14 +84,26 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
+  const handleContactSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const message = String(formData.get("message") ?? "").trim();
+    const subject = `رسالة من البورتفوليو — ${name}`;
+    const body = `الاسم: ${name}\nالبريد الإلكتروني: ${email}\n\nالرسالة:\n${message}`;
+
+    window.location.href = `mailto:mekhoo73@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
   return (
     <div className="portfolio-shell" dir="rtl">
       <header className="site-header">
         <a className="brand" href="#top" aria-label="العودة إلى بداية الصفحة">
           <img src={assets.logo} alt="رمز علامة مختار البرتاني" />
           <span>
-            <b dir="ltr">mr1is</b>
-            <small>PORTFOLIO / 2026</small>
+            <b>مختار البرتاني</b>
+            <small>Software Engineer</small>
           </span>
         </a>
 
@@ -325,13 +338,25 @@ export default function Home() {
             <h2 id="contact-title">هل لديك نظام<br />يحتاج إلى ترتيب؟</h2>
             <p>يسعدني استقبال فرص التعاون والنقاشات التقنية المتعلقة بتطوير الأنظمة والمواقع والتطبيقات.</p>
           </div>
-          <div className="contact-details">
-            <a href={profileLinks.github} target="_blank" rel="noreferrer"><Github size={19} /><span><small>GitHub</small><b dir="ltr">github.com/mr1is</b></span><ArrowUpLeft size={18} /></a>
-            <a href={profileLinks.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span><small>LinkedIn</small><b dir="ltr">Mokhtar Albartani</b></span><ArrowUpLeft size={18} /></a>
-            <a href={profileLinks.instagram} target="_blank" rel="noreferrer"><Instagram size={19} /><span><small>Instagram</small><b dir="ltr">@mr1is</b></span><ArrowUpLeft size={18} /></a>
-            <a href="mailto:mekhoo73@gmail.com"><Mail size={19} /><span><small>البريد الإلكتروني</small><b>mekhoo73@gmail.com</b></span><ArrowUpLeft size={18} /></a>
-            <a href={profileLinks.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} /><span><small>WhatsApp</small><b dir="ltr">+967 774 044 182</b></span><ArrowUpLeft size={18} /></a>
-            <div><MapPin size={19} /><span><small>الموقع</small><b>صنعاء، اليمن</b></span></div>
+          <div className="contact-stack">
+            <form className="contact-form" onSubmit={handleContactSubmit}>
+              <div className="form-heading"><span>01 / رسالة جديدة</span><b>أرسل رسالة عبر البريد</b></div>
+              <div className="form-row">
+                <label className="contact-field"><span>الاسم</span><input name="name" type="text" autoComplete="name" placeholder="اسمك الكامل" required /></label>
+                <label className="contact-field"><span>بريدك الإلكتروني</span><input name="email" type="email" autoComplete="email" dir="ltr" placeholder="name@email.com" required /></label>
+              </div>
+              <label className="contact-field"><span>الرسالة</span><textarea name="message" rows={4} placeholder="كيف يمكنني مساعدتك؟" required /></label>
+              <button className="contact-submit" type="submit"><span>جهّز رسالة البريد</span><Send size={16} aria-hidden="true" /></button>
+              <p className="form-note">سيُفتح تطبيق البريد في جهازك برسالة موجهة إلى مختار.</p>
+            </form>
+            <div className="contact-details">
+              <a href={profileLinks.github} target="_blank" rel="noreferrer"><Github size={19} /><span><small>GitHub</small><b dir="ltr">github.com/mr1is</b></span><ArrowUpLeft size={18} /></a>
+              <a href={profileLinks.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span><small>LinkedIn</small><b dir="ltr">Mokhtar Albartani</b></span><ArrowUpLeft size={18} /></a>
+              <a href={profileLinks.instagram} target="_blank" rel="noreferrer"><Instagram size={19} /><span><small>Instagram</small><b dir="ltr">@mr1is</b></span><ArrowUpLeft size={18} /></a>
+              <a href="mailto:mekhoo73@gmail.com"><Mail size={19} /><span><small>البريد الإلكتروني</small><b>mekhoo73@gmail.com</b></span><ArrowUpLeft size={18} /></a>
+              <a href={profileLinks.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} /><span><small>WhatsApp</small><b dir="ltr">+967 774 044 182</b></span><ArrowUpLeft size={18} /></a>
+              <div><MapPin size={19} /><span><small>الموقع</small><b>صنعاء، اليمن</b></span></div>
+            </div>
           </div>
         </section>
       </main>
