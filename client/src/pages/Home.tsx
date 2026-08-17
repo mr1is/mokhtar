@@ -6,6 +6,7 @@ import {
   ArrowDownLeft,
   ArrowUpLeft,
   BriefcaseBusiness,
+  ChevronDown,
   Code2,
   Database,
   Github,
@@ -15,6 +16,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Headphones,
   ServerCog,
   Sparkles,
   UserRoundCheck,
@@ -89,10 +91,10 @@ export default function Home() {
           </div>
 
           <div className="hero-copy reveal">
-            <p className="eyebrow"><Sparkles size={15} /> مهندس برمجيات · مطور مواقع وتطبيقات</p>
+            <p className="eyebrow"><Sparkles size={15} /> مهندس برمجيات · مدير دعم فني</p>
             <h1 id="hero-title">أصمّم أنظمةٍ<br />تعمل بوضوح.</h1>
             <p className="hero-description">
-              مختار عبدالله أحمد البرتاني — مهندس برمجيات ومحلل نظم، أعمل حالياً في مركز EMC على تحويل احتياجات المؤسسات إلى حلول رقمية عملية ومنظمة، مع تركيز على الخوارزميات وتطوير الأنظمة الخلفية.
+              مختار عبدالله أحمد البرتاني — مهندس برمجيات أعمل على تطوير البرمجيات وتصميم قواعد البيانات، وأدير حالياً الدعم الفني في مركز EMC؛ لأقدّم حلولاً رقمية فعّالة تدعم تطور الأعمال والمشاريع.
             </p>
             <div className="hero-actions">
               <a className="button-primary" href="#contact">
@@ -130,10 +132,10 @@ export default function Home() {
               <h2 id="about-title">تقنية منضبطة،<br />وقيمة ملموسة للفريق.</h2>
               <div className="about-columns">
                 <p>
-                  مهندس برمجيات حاصل على بكالوريوس علوم الحاسوب، أمتلك شغفاً وخبرة في تصميم وتطوير الأنظمة الداخلية للشركات، وأنظمة الموارد البشرية والأنظمة المصرفية والعقارية.
+                  أعمل كمهندس برمجيات، مع خلفية أكاديمية في علوم الحاسوب من جامعة آزال للعلوم والتكنولوجيا. أركز على تطوير البرمجيات وتصميم قواعد البيانات، وتقديم حلول مبتكرة وفعالة للأنظمة الرقمية.
                 </p>
                 <p>
-                  أوازن بين البرمجة وتحليل المتطلبات والدعم الفني وتدريب المستخدمين، لأقدّم حلولاً تقنية واضحة تساعد الفرق على العمل بكفاءة أكبر.
+                  أمتلك خبرة تزيد على خمس سنوات في التصميم الجرافيكي والعمل عن بُعد، ما عزّز مهاراتي الإبداعية والتقنية. أسعى إلى دمج تطوير البرمجيات وتصميم الأنظمة لتحقيق نتائج متميزة تدعم الأعمال والمشاريع.
                 </p>
               </div>
               <div className="mini-stats" aria-label="مجالات التركيز">
@@ -174,34 +176,71 @@ export default function Home() {
 
         <section className="career-section" aria-labelledby="career-title">
           <div className="career-title-block">
-            <SectionLabel number="04" label="المسار المهني" />
-            <h2 id="career-title">أدوار تجمع بين<br /><em>الدقة</em> وخدمة المستخدم.</h2>
+            <SectionLabel number="04" label="الخبرات المهنية" />
+            <h2 id="career-title">مسار متحرك،<br />يبني <em>الثقة</em> بالنظام.</h2>
+            <p className="experience-hint">اختر أي بطاقة لاستكشاف الدور، نطاق العمل، والأثر التقني.</p>
+            <div className="career-rail" aria-hidden="true"><span>NOW</span><i /><b>2026</b></div>
           </div>
-          <div className="career-list">
-            <article className="career-item">
-              <span className="career-code">A / الآن</span>
-              <div><h3>مركز EMC</h3><p>العمل الحالي</p></div>
-              <p className="career-note">أعمل حالياً ضمن مركز EMC، مساهماً في بيئة تقنية متخصصة.</p>
-              <BriefcaseBusiness size={22} aria-hidden="true" />
-            </article>
-            <article className="career-item">
-              <span className="career-code">A / 01</span>
-              <div><h3>مسؤول إدخال بيانات</h3><p>منظمة اتحاد نساء اليمن</p></div>
-              <p className="career-note">تنظيم البيانات ودعم تدفق المعلومات ضمن بيئة مؤسسية.</p>
-              <BriefcaseBusiness size={22} aria-hidden="true" />
-            </article>
-            <article className="career-item">
-              <span className="career-code">A / 02</span>
-              <div><h3>دعم فني وتدريب مستخدمين</h3><p>خدمات وأنظمة الحاسوب</p></div>
-              <p className="career-note">حل المشكلات، التعامل مع الاستفسارات، وتدريب المستخدمين والموظفين الجدد.</p>
-              <ServerCog size={22} aria-hidden="true" />
-            </article>
-            <article className="career-item">
-              <span className="career-code">A / 03</span>
-              <div><h3>تصميم وحلول تقنية</h3><p>مشاريع مستقلة وتطبيقية</p></div>
-              <p className="career-note">تصميم جرافيك باستخدام Adobe، وتركيب وصيانة كاميرات المراقبة في مدرسة خاصة.</p>
-              <Sparkles size={22} aria-hidden="true" />
-            </article>
+          <div className="experience-list">
+            <details className="experience-card current" open>
+              <summary>
+                <span className="experience-status"><i />العمل الحالي</span>
+                <span className="experience-mark">EMC</span>
+                <span className="experience-role"><b>Technical Support Manager</b><small>Educational Mastar Central · مستقل</small></span>
+                <span className="experience-time"><b>مارس 2026 — الآن</b><small>اليمن · عن بُعد</small></span>
+                <ChevronDown aria-hidden="true" />
+              </summary>
+              <div className="experience-detail">
+                <div className="experience-brief"><Headphones size={22} /><p>إدارة العمليات التقنية والدعم عن بُعد لمركز Educational Mastar Central في اليمن، لضمان استمرارية الخدمة وكفاءة الأنظمة.</p></div>
+                <ul>
+                  <li>تقديم الدعم الفني وحل المشكلات التقنية المعقدة بكفاءة.</li>
+                  <li>التعاون مع فرق متعددة التخصصات لتحسين أداء البرمجيات وتجربة المستخدم.</li>
+                  <li>تطوير إجراءات استكشاف الأخطاء لتعزيز سرعة الاستجابة ورضا المستفيدين.</li>
+                </ul>
+                <div className="experience-tags"><span>Remote Support</span><span>Operations</span><span>UX</span></div>
+              </div>
+            </details>
+
+            <details className="experience-card">
+              <summary>
+                <span className="experience-status">دوام جزئي</span>
+                <span className="experience-mark muted-mark"><Code2 size={21} /></span>
+                <span className="experience-role"><b>Software Engineer | Systems &amp; Database Designer</b><small>alsaifi company · دوام جزئي</small></span>
+                <span className="experience-time"><b>ديسمبر 2025 — الآن</b><small>اليمن · حضوري</small></span>
+                <ChevronDown aria-hidden="true" />
+              </summary>
+              <div className="experience-detail">
+                <div className="experience-brief"><Database size={22} /><p>دور برمجي يركز على تطوير البرمجيات، وتصميم الأنظمة وقواعد البيانات بما يخدم احتياجات الأعمال.</p></div>
+                <div className="experience-tags"><span>Software Development</span><span>Systems Design</span><span>Databases</span></div>
+              </div>
+            </details>
+
+            <details className="experience-card">
+              <summary>
+                <span className="experience-status">خبرة سابقة</span>
+                <span className="experience-mark muted-mark"><BriefcaseBusiness size={21} /></span>
+                <span className="experience-role"><b>مسؤول إدخال بيانات</b><small>منظمة اتحاد نساء اليمن</small></span>
+                <span className="experience-time"><b>بيئة مؤسسية</b><small>تنظيم وتدفق البيانات</small></span>
+                <ChevronDown aria-hidden="true" />
+              </summary>
+              <div className="experience-detail">
+                <div className="experience-brief"><BriefcaseBusiness size={22} /><p>تنظيم البيانات ودعم تدفق المعلومات ضمن بيئة مؤسسية بهدف الوصول إلى بيانات أكثر موثوقية وسهولة في الاستخدام.</p></div>
+              </div>
+            </details>
+
+            <details className="experience-card">
+              <summary>
+                <span className="experience-status">خبرات متعددة</span>
+                <span className="experience-mark muted-mark"><ServerCog size={21} /></span>
+                <span className="experience-role"><b>الدعم الفني والتدريب والحلول التقنية</b><small>خدمات وأنظمة الحاسوب · أعمال تطبيقية مستقلة</small></span>
+                <span className="experience-time"><b>حلول عملية</b><small>دعم · تدريب · تصميم</small></span>
+                <ChevronDown aria-hidden="true" />
+              </summary>
+              <div className="experience-detail">
+                <div className="experience-brief"><Sparkles size={22} /><p>حل المشكلات التقنية وتدريب المستخدمين، إلى جانب التصميم الجرافيكي وأعمال تقنية ميدانية مثل تركيب وصيانة كاميرات المراقبة.</p></div>
+                <div className="experience-tags"><span>Technical Support</span><span>Training</span><span>Graphic Design</span></div>
+              </div>
+            </details>
           </div>
         </section>
 
