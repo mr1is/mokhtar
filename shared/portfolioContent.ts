@@ -1,0 +1,46 @@
+export type PortfolioContent = {
+  profile: { role: string; heroTitle: string; heroDescription: string; city: string };
+  about: { kicker: string; title: string; firstParagraph: string; secondParagraph: string };
+  project: { title: string; description: string; tags: string[] };
+  skills: { programming: string[]; technical: string[]; professional: string[] };
+  contact: { title: string; description: string };
+  links: { github: string; linkedin: string; instagram: string; whatsapp: string; outlook: string; gmail: string; phone: string };
+};
+
+export const defaultPortfolioContent: PortfolioContent = {
+  profile: {
+    role: "مهندس برمجيات · مدير دعم فني في EMC",
+    heroTitle: "أصمّم أنظمة\nتعمل بوضوح.",
+    heroDescription: "مختار عبدالله أحمد البرتاني — مهندس برمجيات أعمل على تطوير البرمجيات وتصميم قواعد البيانات، وأدير حالياً الدعم الفني في مركز EMC؛ لأقدّم حلولاً رقمية فعّالة تدعم تطور الأعمال والمشاريع.",
+    city: "صنعاء، اليمن",
+  },
+  about: {
+    kicker: "أفكر من منظور النظام، وأعمل بعين المصمم.",
+    title: "هندسة عملية\nبتفكير بصري.",
+    firstParagraph: "أعمل كمهندس برمجيات، مع خلفية أكاديمية في علوم الحاسوب من جامعة آزال للعلوم والتكنولوجيا. أعمل حالياً على تطوير البرمجيات وتصميم قواعد البيانات، مع خبرة في تقديم حلول مبتكرة وفعالة للأنظمة الرقمية.",
+    secondParagraph: "إلى جانب ذلك، لدي خبرة تزيد عن خمس سنوات كمصمم جرافيك مع عمل أونلاين؛ مما عزز مهاراتي الإبداعية والتقنية. أسعى إلى دمج تطوير البرمجيات وتصميم الأنظمة لتحقيق نتائج متميزة تدعم الأعمال والمشاريع.",
+  },
+  project: {
+    title: "محطة مناخية\nللطاقة المتجددة.",
+    description: "نظام برمجي متكامل لمحطة مناخية مصغّرة، يقرأ بيانات البيئة ويعرضها ضمن واجهة تتابع التحولات في الوقت الفعلي، مع تركيز على وضوح البيانات وسهولة فهمها.",
+    tags: ["IoT", "Python", "Sensors", "Data Display"],
+  },
+  skills: {
+    programming: ["Python", "PHP", "Java"],
+    technical: ["تطوير البرمجيات", "تصميم قواعد البيانات", "تحليل الأنظمة", "خدمات الويب", "الخوارزميات", "الأنظمة الخلفية", "الشبكات", "كاميرات المراقبة"],
+    professional: ["الدعم الفني", "حل المشكلات", "إدارة العمليات", "تدريب المستخدمين", "التواصل", "التصميم الجرافيكي"],
+  },
+  contact: {
+    title: "هل لديك نظام\nيحتاج إلى ترتيب؟",
+    description: "يسعدني استقبال فرص التعاون والنقاشات التقنية المتعلقة بتطوير الأنظمة والمواقع والتطبيقات.",
+  },
+  links: {
+    github: "https://github.com/mr1is",
+    linkedin: "https://www.linkedin.com/in/Mokhtar-Albartani-455975236",
+    instagram: "https://www.instagram.com/mr1is",
+    whatsapp: "https://wa.me/967774044182?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AE%D8%AA%D8%A7%D8%B1%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%83.",
+    outlook: "mikhw@outlook.sa",
+    gmail: "mekhoo73@gmail.com",
+    phone: "+967 774 044 182",
+  },
+};

@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, portfolioSettings, users } from "../drizzle/schema";
+import type { PortfolioContent } from "../shared/portfolioContent";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +90,16 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getPortfolioContent(): Promise<PortfolioContent | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(portfolioSettings).where(eq(portfolioSettings.id, 1)).limit(1);
+  if (!result[0]) return undefined;
+  return JSON.parse(result[0].content) as PortfolioContent;
+}
+
+export async function savePortfolioContent(content: PortfolioContent): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("قاعدة البيانات غير متاحة حالياً.");
+  await db.insert(portfolioSettings).values({ id: 1, content: JSON.stringify(content) }).onDuplicateKeyUpdate({ set: { content: JSON.stringify(content), updatedAt: new Date() } });
+}
