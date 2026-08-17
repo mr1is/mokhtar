@@ -10,10 +10,11 @@ import {
   Database,
   Github,
   GraduationCap,
+  Instagram,
   Linkedin,
   Mail,
   MapPin,
-  Phone,
+  MessageCircle,
   ServerCog,
   Sparkles,
   UserRoundCheck,
@@ -23,6 +24,8 @@ const portraitUrl = "/manus-storage/mokhtar-portrait_78f6c80c.jpg";
 const profileLinks = {
   github: "https://github.com/mr1is",
   linkedin: "https://www.linkedin.com/in/%F0%9D%90%8C%F0%9D%90%A8%F0%9D%90%A4%F0%9D%90%A1%F0%9D%90%AD%F0%9D%90%9A%F0%9D%90%AB-%F0%9D%90%80%F0%9D%90%A5%F0%9D%90%9B%F0%9D%90%9A%F0%9D%90%AB%F0%9D%90%AD%F0%9D%90%9A%F0%9D%90%A7%F0%9D%90%A2-455975236?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+  instagram: "https://www.instagram.com/mr1is?igsh=MXViejgwcnptMXVmag==",
+  whatsapp: "https://wa.me/967774044182",
 };
 const assets = {
   logo: "/manus-storage/mokhtar-logo_907dba07.png",
@@ -255,8 +258,9 @@ export default function Home() {
           <div className="contact-details">
             <a href={profileLinks.github} target="_blank" rel="noreferrer"><Github size={19} /><span><small>GitHub</small><b dir="ltr">github.com/mr1is</b></span><ArrowUpLeft size={18} /></a>
             <a href={profileLinks.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span><small>LinkedIn</small><b dir="ltr">Mokhtar Albartani</b></span><ArrowUpLeft size={18} /></a>
+            <a href={profileLinks.instagram} target="_blank" rel="noreferrer"><Instagram size={19} /><span><small>Instagram</small><b dir="ltr">@mr1is</b></span><ArrowUpLeft size={18} /></a>
             <a href="mailto:mekhoo73@gmail.com"><Mail size={19} /><span><small>البريد الإلكتروني</small><b>mekhoo73@gmail.com</b></span><ArrowUpLeft size={18} /></a>
-            <a href="tel:+967774044182"><Phone size={19} /><span><small>الهاتف</small><b dir="ltr">+967 774 044 182</b></span><ArrowUpLeft size={18} /></a>
+            <a href={profileLinks.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} /><span><small>WhatsApp</small><b dir="ltr">+967 774 044 182</b></span><ArrowUpLeft size={18} /></a>
             <div><MapPin size={19} /><span><small>الموقع</small><b>صنعاء، اليمن</b></span></div>
           </div>
         </section>
