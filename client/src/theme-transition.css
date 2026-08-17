@@ -1,0 +1,28 @@
+:root {
+  --theme-transition-duration: 360ms;
+  --theme-transition-ease: cubic-bezier(.23, 1, .32, 1);
+}
+
+/* يُفعَّل هذا النطاق أثناء الضغط على مبدّل السمة فقط، فلا يؤثر في التفاعلات اليومية. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transitioning,
+  html.theme-transitioning body,
+  html.theme-transitioning .portfolio-shell,
+  html.theme-transitioning .portfolio-shell *,
+  html.theme-transitioning .portfolio-shell *::before,
+  html.theme-transitioning .portfolio-shell *::after {
+    transition-property: background-color, border-color, color, box-shadow, fill, stroke, outline-color, text-decoration-color, opacity, filter !important;
+    transition-duration: var(--theme-transition-duration) !important;
+    transition-timing-function: var(--theme-transition-ease) !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning,
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
+    transition: none !important;
+  }
+}

@@ -1,7 +1,15 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { nextPortfolioTheme, THEME_STORAGE_KEY, type PortfolioTheme } from "../lib/theme";
+import {
+  nextPortfolioTheme,
+  THEME_STORAGE_KEY,
+  THEME_TRANSITION_CLASS,
+  THEME_TRANSITION_DURATION_MS,
+  type PortfolioTheme,
+} from "../lib/theme";
 
 type Theme = PortfolioTheme;
+
+let themeTransitionTimer: number | undefined;
 
 interface ThemeContextType {
   theme: Theme;
@@ -42,7 +50,21 @@ export function ThemeProvider({
     if (switchable) localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme, switchable]);
 
-  const toggleTheme = switchable ? () => setTheme(previous => nextPortfolioTheme(previous)) : undefined;
+  const toggleTheme = switchable ? () => {
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!reduceMotion) {
+      root.classList.add(THEME_TRANSITION_CLASS);
+      if (themeTransitionTimer) window.clearTimeout(themeTransitionTimer);
+      themeTransitionTimer = window.setTimeout(
+        () => root.classList.remove(THEME_TRANSITION_CLASS),
+        THEME_TRANSITION_DURATION_MS,
+      );
+    }
+
+    setTheme(previous => nextPortfolioTheme(previous));
+  } : undefined;
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, switchable }}>
