@@ -25,7 +25,7 @@ const profileLinks = {
   github: "https://github.com/mr1is",
   linkedin: "https://www.linkedin.com/in/%F0%9D%90%8C%F0%9D%90%A8%F0%9D%90%A4%F0%9D%90%A1%F0%9D%90%AD%F0%9D%90%9A%F0%9D%90%AB-%F0%9D%90%80%F0%9D%90%A5%F0%9D%90%9B%F0%9D%90%9A%F0%9D%90%AB%F0%9D%90%AD%F0%9D%90%9A%F0%9D%90%A7%F0%9D%90%A2-455975236?utm_source=share_via&utm_content=profile&utm_medium=member_android",
   instagram: "https://www.instagram.com/mr1is?igsh=MXViejgwcnptMXVmag==",
-  whatsapp: "https://wa.me/967774044182",
+  whatsapp: "https://wa.me/967774044182?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AE%D8%AA%D8%A7%D8%B1%D8%8C%20%D8%A7%D8%B7%D9%84%D8%B9%D8%AA%20%D8%B9%D9%84%D9%89%20%D8%A8%D9%88%D8%B1%D8%AA%D9%81%D9%88%D9%84%D9%8A%D9%88%D9%83%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D8%B5%D8%A9%20%D8%AA%D8%B9%D8%A7%D9%88%D9%86.",
 };
 const assets = {
   logo: "/manus-storage/mokhtar-logo_907dba07.png",
@@ -92,7 +92,7 @@ export default function Home() {
             <p className="eyebrow"><Sparkles size={15} /> مهندس برمجيات · مطور مواقع وتطبيقات</p>
             <h1 id="hero-title">أصمّم أنظمةٍ<br />تعمل بوضوح.</h1>
             <p className="hero-description">
-              مختار عبدالله أحمد البرتاني — مهندس برمجيات ومحلل نظم، أعمل على تحويل احتياجات المؤسسات إلى حلول رقمية عملية ومنظمة، مع تركيز على الخوارزميات وتطوير الأنظمة الخلفية.
+              مختار عبدالله أحمد البرتاني — مهندس برمجيات ومحلل نظم، أعمل حالياً في مركز EMC على تحويل احتياجات المؤسسات إلى حلول رقمية عملية ومنظمة، مع تركيز على الخوارزميات وتطوير الأنظمة الخلفية.
             </p>
             <div className="hero-actions">
               <a className="button-primary" href="#contact">
@@ -178,6 +178,12 @@ export default function Home() {
             <h2 id="career-title">أدوار تجمع بين<br /><em>الدقة</em> وخدمة المستخدم.</h2>
           </div>
           <div className="career-list">
+            <article className="career-item">
+              <span className="career-code">A / الآن</span>
+              <div><h3>مركز EMC</h3><p>العمل الحالي</p></div>
+              <p className="career-note">أعمل حالياً ضمن مركز EMC، مساهماً في بيئة تقنية متخصصة.</p>
+              <BriefcaseBusiness size={22} aria-hidden="true" />
+            </article>
             <article className="career-item">
               <span className="career-code">A / 01</span>
               <div><h3>مسؤول إدخال بيانات</h3><p>منظمة اتحاد نساء اليمن</p></div>
