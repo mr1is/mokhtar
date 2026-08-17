@@ -8,7 +8,9 @@ import {
   BriefcaseBusiness,
   Code2,
   Database,
+  Github,
   GraduationCap,
+  Linkedin,
   Mail,
   MapPin,
   Phone,
@@ -18,6 +20,10 @@ import {
 } from "lucide-react";
 
 const portraitUrl = "/manus-storage/mokhtar-portrait_78f6c80c.jpg";
+const profileLinks = {
+  github: "https://github.com/mr1is",
+  linkedin: "https://www.linkedin.com/in/%F0%9D%90%8C%F0%9D%90%A8%F0%9D%90%A4%F0%9D%90%A1%F0%9D%90%AD%F0%9D%90%9A%F0%9D%90%AB-%F0%9D%90%80%F0%9D%90%A5%F0%9D%90%9B%F0%9D%90%9A%F0%9D%90%AB%F0%9D%90%AD%F0%9D%90%9A%F0%9D%90%A7%F0%9D%90%A2-455975236?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+};
 const assets = {
   logo: "/manus-storage/mokhtar-logo_907dba07.png",
   blueprint: "/manus-storage/systems-blueprint_653dbdba.png",
@@ -26,7 +32,7 @@ const assets = {
   grid: "/manus-storage/engineering-grid_8e87ce6a.png",
 };
 
-const technicalSkills = ["Python", "PHP", "Java", "تحليل النظم", "الأنظمة المؤسسية", "الدعم الفني"];
+const technicalSkills = ["Python", "PHP", "Java", "الخوارزميات", "Backend", "تحليل النظم", "الأنظمة المؤسسية", "الدعم الفني"];
 const professionalSkills = ["حل المشكلات", "التواصل الفعال", "إدارة الوقت", "المرونة والتكيف", "العمل تحت الضغط", "تدريب المستخدمين"];
 
 const navItems = [
@@ -83,7 +89,7 @@ export default function Home() {
             <p className="eyebrow"><Sparkles size={15} /> مهندس برمجيات · مطور مواقع وتطبيقات</p>
             <h1 id="hero-title">أصمّم أنظمةٍ<br />تعمل بوضوح.</h1>
             <p className="hero-description">
-              مختار عبدالله أحمد البرتاني — مهندس برمجيات ومحلل نظم، أعمل على تحويل احتياجات المؤسسات إلى حلول رقمية عملية ومنظمة.
+              مختار عبدالله أحمد البرتاني — مهندس برمجيات ومحلل نظم، أعمل على تحويل احتياجات المؤسسات إلى حلول رقمية عملية ومنظمة، مع تركيز على الخوارزميات وتطوير الأنظمة الخلفية.
             </p>
             <div className="hero-actions">
               <a className="button-primary" href="#contact">
@@ -247,6 +253,8 @@ export default function Home() {
             <p>يسعدني استقبال فرص التعاون والنقاشات التقنية المتعلقة بتطوير الأنظمة والمواقع والتطبيقات.</p>
           </div>
           <div className="contact-details">
+            <a href={profileLinks.github} target="_blank" rel="noreferrer"><Github size={19} /><span><small>GitHub</small><b dir="ltr">github.com/mr1is</b></span><ArrowUpLeft size={18} /></a>
+            <a href={profileLinks.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span><small>LinkedIn</small><b dir="ltr">Mokhtar Albartani</b></span><ArrowUpLeft size={18} /></a>
             <a href="mailto:mekhoo73@gmail.com"><Mail size={19} /><span><small>البريد الإلكتروني</small><b>mekhoo73@gmail.com</b></span><ArrowUpLeft size={18} /></a>
             <a href="tel:+967774044182"><Phone size={19} /><span><small>الهاتف</small><b dir="ltr">+967 774 044 182</b></span><ArrowUpLeft size={18} /></a>
             <div><MapPin size={19} /><span><small>الموقع</small><b>صنعاء، اليمن</b></span></div>
