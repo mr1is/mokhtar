@@ -3,7 +3,7 @@ import { portfolioVisuals } from "@shared/portfolioVisuals";
 
 describe("portfolio visual assets", () => {
   it("uses the uploaded EMC logo from managed storage", () => {
-    expect(portfolioVisuals.emcLogo).toBe("/manus-storage/emc-logo_8386d5e3.jpg");
+    expect(portfolioVisuals.emcLogo).toBe("/manus-storage/emc-logo-tight_bb3f12af.jpg");
   });
 
   it("keeps every portfolio visual asset on managed storage", () => {

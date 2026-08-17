@@ -16,33 +16,46 @@
   }
 }
 
-/* الشعار الأصلي يُعرض كاملاً داخل علامة الخبرة في الوضعين الفاتح والداكن. */
+/* الشعار الأصلي يُعرض داخل لوحة أوسع كي لا يبدو كحروف صغيرة فقط. */
+@media (min-width: 681px) {
+  .experience-card.current summary {
+    grid-template-columns: 82px 112px minmax(180px, 1fr) 142px 23px;
+  }
+}
+
 .experience-mark.emc-mark {
-  width: 58px;
-  background: #fffdf7;
-  border: 1px solid rgba(23, 50, 74, 0.16);
+  width: 108px;
+  height: 70px;
+  background: #ffffff;
+  border: 1px solid rgba(181, 106, 58, 0.55);
+  box-shadow: 4px 4px 0 rgba(181, 106, 58, 0.17);
   overflow: hidden;
 }
 
-.emc-mark img {
+.emc-mark .emc-logo-image {
   display: block;
   width: 100%;
   height: 100%;
-  padding: 3px;
+  padding: 0;
   object-fit: contain;
+  object-position: center;
+  filter: saturate(1.12) contrast(1.12);
 }
 
 .dark .experience-mark.emc-mark {
-  background: #fffdf7;
-  border-color: rgba(239, 199, 168, 0.58);
+  background: #ffffff;
+  border-color: var(--copper-pale);
+  box-shadow: 4px 4px 0 rgba(239, 199, 168, 0.23);
 }
 
 @media (max-width: 680px) {
   .experience-mark.emc-mark {
-    width: 42px;
+    width: 44px;
+    height: 40px;
+    box-shadow: 2px 2px 0 rgba(181, 106, 58, 0.17);
   }
 
-  .emc-mark img {
-    padding: 2px;
+  .emc-mark .emc-logo-image {
+    filter: saturate(1.12) contrast(1.12);
   }
 }

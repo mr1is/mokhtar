@@ -217,7 +217,7 @@ export default function Home() {
             <details className="experience-card current" open>
               <summary>
                 <span className="experience-status"><i />العمل الحالي</span>
-                <span className="experience-mark emc-mark"><img src={assets.emcLogo} alt="شعار EMC" /></span>
+                <span className="experience-mark emc-mark"><img className="emc-logo-image" src={assets.emcLogo} alt="شعار EMC" /></span>
                 <span className="experience-role"><b>Technical Support Manager</b><small>Educational Mastar Central · مستقل</small></span>
                 <span className="experience-time"><b>مارس 2026 — الآن</b><small>اليمن · عن بُعد</small></span>
                 <ChevronDown aria-hidden="true" />
