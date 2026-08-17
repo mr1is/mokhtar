@@ -23,6 +23,7 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import { FormEvent, useEffect } from "react";
+import { buildContactMailto } from "../lib/contactMail";
 
 const portraitUrl = "/manus-storage/mokhtar-portrait_78f6c80c.jpg";
 const profileLinks = {
@@ -39,7 +40,8 @@ const assets = {
   grid: "/manus-storage/engineering-grid_8e87ce6a.png",
 };
 
-const technicalSkills = ["Python", "PHP", "Java", "الخوارزميات", "Backend", "تحليل النظم", "الأنظمة المؤسسية", "الدعم الفني"];
+const programmingLanguages = ["Python", "PHP", "Java"];
+const technicalSkills = ["الخوارزميات", "Backend", "تحليل النظم", "الأنظمة المؤسسية", "الدعم الفني"];
 const professionalSkills = ["حل المشكلات", "التواصل الفعال", "إدارة الوقت", "المرونة والتكيف", "العمل تحت الضغط", "تدريب المستخدمين"];
 
 const navItems = [
@@ -90,10 +92,7 @@ export default function Home() {
     const name = String(formData.get("name") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim();
     const message = String(formData.get("message") ?? "").trim();
-    const subject = `رسالة من البورتفوليو — ${name}`;
-    const body = `الاسم: ${name}\nالبريد الإلكتروني: ${email}\n\nالرسالة:\n${message}`;
-
-    window.location.href = `mailto:mekhoo73@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = buildContactMailto({ name, email, message });
   };
 
   return (
@@ -290,8 +289,12 @@ export default function Home() {
           <div className="skills-main">
             <div className="skill-group">
               <p className="skill-label">التقنية</p>
+              <div className="language-strip" aria-label="لغات البرمجة">
+                <span>لغات البرمجة</span>
+                <div>{programmingLanguages.map((language) => <b key={language} dir="ltr">{language}</b>)}</div>
+              </div>
               <div className="skill-cloud">
-                {technicalSkills.map((skill, index) => <span className={index < 3 ? "featured-skill" : ""} key={skill}>{skill}</span>)}
+                {technicalSkills.map((skill, index) => <span className={index < 2 ? "featured-skill" : ""} key={skill}>{skill}</span>)}
               </div>
             </div>
             <div className="skill-group human-skills">
@@ -347,12 +350,13 @@ export default function Home() {
               </div>
               <label className="contact-field"><span>الرسالة</span><textarea name="message" rows={4} placeholder="كيف يمكنني مساعدتك؟" required /></label>
               <button className="contact-submit" type="submit"><span>جهّز رسالة البريد</span><Send size={16} aria-hidden="true" /></button>
-              <p className="form-note">سيُفتح تطبيق البريد في جهازك برسالة موجهة إلى مختار.</p>
+              <p className="form-note">سيُفتح تطبيق البريد في جهازك برسالة موجهة إلى مختار عبر Outlook أو أي تطبيق بريد متاح.</p>
             </form>
             <div className="contact-details">
               <a href={profileLinks.github} target="_blank" rel="noreferrer"><Github size={19} /><span><small>GitHub</small><b dir="ltr">github.com/mr1is</b></span><ArrowUpLeft size={18} /></a>
               <a href={profileLinks.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span><small>LinkedIn</small><b dir="ltr">Mokhtar Albartani</b></span><ArrowUpLeft size={18} /></a>
               <a href={profileLinks.instagram} target="_blank" rel="noreferrer"><Instagram size={19} /><span><small>Instagram</small><b dir="ltr">@mr1is</b></span><ArrowUpLeft size={18} /></a>
+              <a href="mailto:mikhw@outlook.sa"><Mail size={19} /><span><small>Outlook</small><b dir="ltr">mikhw@outlook.sa</b></span><ArrowUpLeft size={18} /></a>
               <a href="mailto:mekhoo73@gmail.com"><Mail size={19} /><span><small>البريد الإلكتروني</small><b>mekhoo73@gmail.com</b></span><ArrowUpLeft size={18} /></a>
               <a href={profileLinks.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} /><span><small>WhatsApp</small><b dir="ltr">+967 774 044 182</b></span><ArrowUpLeft size={18} /></a>
               <div><MapPin size={19} /><span><small>الموقع</small><b>صنعاء، اليمن</b></span></div>
