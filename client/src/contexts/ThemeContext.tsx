@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { nextPortfolioTheme, THEME_STORAGE_KEY, type PortfolioTheme } from "../lib/theme";
 
-type Theme = "light" | "dark";
+type Theme = PortfolioTheme;
 
 interface ThemeContextType {
   theme: Theme;
@@ -22,31 +23,26 @@ export function ThemeProvider({
   switchable = false,
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
-    if (switchable) {
-      const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
-    }
-    return defaultTheme;
+    if (!switchable) return defaultTheme;
+
+    const themeFromUrl = new URLSearchParams(window.location.search).get("theme");
+    if (themeFromUrl === "dark" || themeFromUrl === "light") return themeFromUrl;
+
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "dark" || stored === "light") return stored;
+
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : defaultTheme;
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
+    root.classList.toggle("dark", theme === "dark");
+    root.style.colorScheme = theme;
 
-    if (switchable) {
-      localStorage.setItem("theme", theme);
-    }
+    if (switchable) localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme, switchable]);
 
-  const toggleTheme = switchable
-    ? () => {
-        setTheme(prev => (prev === "light" ? "dark" : "light"));
-      }
-    : undefined;
+  const toggleTheme = switchable ? () => setTheme(previous => nextPortfolioTheme(previous)) : undefined;
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, switchable }}>
@@ -57,8 +53,6 @@ export function ThemeProvider({
 
 export function useTheme() {
   const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error("useTheme must be used within ThemeProvider");
-  }
+  if (!context) throw new Error("useTheme must be used within ThemeProvider");
   return context;
 }

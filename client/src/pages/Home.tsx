@@ -16,14 +16,17 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Moon,
   Headphones,
   ServerCog,
   Sparkles,
+  Sun,
   UserRoundCheck,
 } from "lucide-react";
 import { useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { defaultPortfolioContent } from "@shared/portfolioContent";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const portraitUrl = "/manus-storage/mokhtar-portrait_78f6c80c.jpg";
 const assets = {
@@ -58,6 +61,7 @@ function renderLines(value: string) {
 export default function Home() {
   const { data: savedContent } = trpc.portfolio.get.useQuery();
   const portfolio = savedContent ?? defaultPortfolioContent;
+  const { theme, toggleTheme } = useTheme();
   const profileLinks = portfolio.links;
   const programmingLanguages = portfolio.skills.programming;
   const technicalSkills = portfolio.skills.technical;
@@ -104,10 +108,22 @@ export default function Home() {
           ))}
         </nav>
 
-        <a className="header-contact" href="#contact">
-          <span>تواصل مباشر</span>
-          <ArrowUpLeft size={16} strokeWidth={2.2} />
-        </a>
+        <div className="header-actions">
+          <button
+            className="theme-toggle"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الليلي"}
+            title={theme === "dark" ? "الوضع الفاتح" : "الوضع الليلي"}
+          >
+            {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+            <span>{theme === "dark" ? "فاتح" : "ليلي"}</span>
+          </button>
+          <a className="header-contact" href="#contact">
+            <span>تواصل مباشر</span>
+            <ArrowUpLeft size={16} strokeWidth={2.2} />
+          </a>
+        </div>
       </header>
 
       <main id="top">
