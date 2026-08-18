@@ -74,7 +74,8 @@
 .portfolio-shell { overflow: hidden; background: var(--paper); min-width: 320px; }
 .site-header { min-height: 82px; padding: 0 5.4vw; display: flex; direction: rtl; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(247, 242, 233, .93); position: relative; z-index: 10; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 230px; }
-.brand img { height: 43px; width: 43px; object-fit: contain; }
+.brand img { height: 43px; width: 43px; padding: 3px; object-fit: contain; background: #fffdf7; border: 1px solid rgba(181,106,58,.32); box-shadow: 3px 3px 0 rgba(181,106,58,.12); }
+.dark .brand img { background: #f7f2e9; border-color: rgba(239,199,168,.68); box-shadow: 3px 3px 0 rgba(0,0,0,.24); }
 .brand span { display: grid; gap: 1px; line-height: 1; }
 .brand b { font-family: "Noto Kufi Arabic", sans-serif; font-size: .94rem; font-weight: 700; letter-spacing: .03em; }
 .brand small { font-family: "Noto Kufi Arabic", sans-serif; color: var(--muted-ink); font-size: .51rem; direction: ltr; letter-spacing: .08em; }
