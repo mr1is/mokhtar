@@ -1,0 +1,33 @@
+{
+  "name": "بورتفوليو مختار البرتاني",
+  "short_name": "مختار البرتاني",
+  "description": "البورتفوليو الشخصي لمختار البرتاني، مهندس برمجيات ومطور مواقع وتطبيقات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#17324A",
+  "theme_color": "#17324A",
+  "icons": [
+    {
+      "src": "/manus-storage/pwa-icon-192_44f510e7.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/manus-storage/pwa-icon-512_8ddb0a54.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/manus-storage/pwa-icon-maskable-512_22c97e40.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

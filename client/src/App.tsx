@@ -1,10 +1,12 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useEffect } from "react";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { getCanonicalPortfolioUrl } from "./lib/canonicalOrigin";
 import Home from "./pages/Home";
 import PortfolioEditor from "./pages/PortfolioEditor";
 
@@ -27,6 +29,11 @@ function Router() {
 // - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
+  useEffect(() => {
+    const canonicalUrl = getCanonicalPortfolioUrl(window.location);
+    if (canonicalUrl) window.location.replace(canonicalUrl);
+  }, []);
+
   return (
     <ErrorBoundary>
       <ThemeProvider

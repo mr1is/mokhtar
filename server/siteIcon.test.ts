@@ -3,15 +3,24 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const indexHtml = readFileSync(resolve(process.cwd(), "client/index.html"), "utf8");
-const iconUrl = "/manus-storage/mokhtar-portfolio-icon_7e4ac79e.png?v=1";
+const manifest = JSON.parse(
+  readFileSync(resolve(process.cwd(), "client/public/site.webmanifest"), "utf8"),
+) as { background_color: string; theme_color: string; icons: Array<{ src: string; purpose?: string }> };
 
 describe("site icon metadata", () => {
-  it("uses the portfolio icon for the browser favicon", () => {
-    expect(indexHtml).toContain(`rel="icon" type="image/png" href="${iconUrl}"`);
-    expect(indexHtml).toContain(`rel="shortcut icon" type="image/png" href="${iconUrl}"`);
+  it("uses the updated portfolio icon for browser and Apple shortcuts", () => {
+    expect(indexHtml).toContain('rel="icon" type="image/png" sizes="192x192" href="/manus-storage/pwa-icon-192_44f510e7.png"');
+    expect(indexHtml).toContain('rel="apple-touch-icon" sizes="180x180" href="/manus-storage/pwa-icon-192_44f510e7.png"');
   });
 
-  it("uses the portfolio icon for Apple touch shortcuts", () => {
-    expect(indexHtml).toContain(`rel="apple-touch-icon" href="${iconUrl}"`);
+  it("links the install manifest with the portfolio background colour", () => {
+    expect(indexHtml).toContain('rel="manifest" href="/site.webmanifest?v=2"');
+    expect(manifest.background_color).toBe("#17324A");
+    expect(manifest.theme_color).toBe("#17324A");
+    expect(manifest.icons).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ src: "/manus-storage/pwa-icon-maskable-512_22c97e40.png", purpose: "maskable" }),
+      ]),
+    );
   });
 });
