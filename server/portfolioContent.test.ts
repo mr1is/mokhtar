@@ -4,7 +4,10 @@ import { portfolioContentSchema } from "./portfolioSchema";
 
 describe("بيانات البورتفوليو القابلة للتحديث", () => {
   it("تقبل بيانات البورتفوليو الافتراضية كاملة", () => {
-    expect(portfolioContentSchema.parse(defaultPortfolioContent).links.outlook).toBe("mikhw@outlook.sa");
+    const content = portfolioContentSchema.parse(defaultPortfolioContent);
+    expect(content.links.outlook).toBe("mikhw@outlook.sa");
+    expect(content.skills.frameworks).toEqual(["Laravel", "Bootstrap"]);
+    expect(content.skills.programming).not.toContain("Laravel");
   });
 
   it("ترفض رابطاً غير صالح في بيانات التواصل", () => {

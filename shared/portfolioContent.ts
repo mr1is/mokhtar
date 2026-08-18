@@ -2,7 +2,7 @@ export type PortfolioContent = {
   profile: { role: string; heroTitle: string; heroDescription: string; city: string };
   about: { kicker: string; title: string; firstParagraph: string; secondParagraph: string };
   project: { title: string; description: string; tags: string[] };
-  skills: { programming: string[]; technical: string[]; professional: string[] };
+  skills: { programming: string[]; frameworks: string[]; technical: string[]; professional: string[] };
   contact: { title: string; description: string };
   links: { github: string; linkedin: string; instagram: string; whatsapp: string; outlook: string; gmail: string; phone: string };
 };
@@ -26,7 +26,8 @@ export const defaultPortfolioContent: PortfolioContent = {
     tags: ["IoT", "Python", "Sensors", "Data Display"],
   },
   skills: {
-    programming: ["Python", "PHP", "Java"],
+    programming: ["JavaScript", "TypeScript", "HTML", "CSS", "PHP", "Python", "Java", "C#", "C++", "SQL"],
+    frameworks: ["Laravel", "Bootstrap"],
     technical: ["تطوير البرمجيات", "تصميم قواعد البيانات", "تحليل الأنظمة", "خدمات الويب", "الخوارزميات", "الأنظمة الخلفية", "الشبكات", "كاميرات المراقبة"],
     professional: ["الدعم الفني", "حل المشكلات", "إدارة العمليات", "تدريب المستخدمين", "التواصل", "التصميم الجرافيكي"],
   },

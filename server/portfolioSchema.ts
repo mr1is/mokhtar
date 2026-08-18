@@ -9,6 +9,7 @@ export const portfolioContentSchema = z.object({
   project: z.object({ title: text, description: text, tags: z.array(text.max(80)).min(1).max(12) }),
   skills: z.object({
     programming: z.array(text.max(60)).min(1).max(20),
+    frameworks: z.array(text.max(60)).min(1).max(12),
     technical: z.array(text.max(100)).min(1).max(40),
     professional: z.array(text.max(100)).min(1).max(40),
   }),

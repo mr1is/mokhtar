@@ -59,6 +59,7 @@ export default function Home() {
   const { theme, toggleTheme } = useTheme();
   const profileLinks = portfolio.links;
   const programmingLanguages = portfolio.skills.programming;
+  const frameworks = portfolio.skills.frameworks;
   const technicalSkills = portfolio.skills.technical;
   const professionalSkills = portfolio.skills.professional;
 
@@ -287,6 +288,10 @@ export default function Home() {
               <div className="language-strip" aria-label="لغات البرمجة">
                 <span>لغات البرمجة</span>
                 <div>{programmingLanguages.map((language) => <b key={language} dir="ltr">{language}</b>)}</div>
+              </div>
+              <div className="language-strip" aria-label="أطر العمل والتقنيات">
+                <span>أطر العمل</span>
+                <div>{frameworks.map((framework) => <b key={framework} dir="ltr">{framework}</b>)}</div>
               </div>
               <div className="skill-cloud">
                 {technicalSkills.map((skill, index) => <span className={index < 2 ? "featured-skill" : ""} key={skill}>{skill}</span>)}

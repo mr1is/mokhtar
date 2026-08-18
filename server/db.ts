@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, portfolioSettings, users } from "../drizzle/schema";
-import type { PortfolioContent } from "../shared/portfolioContent";
+import { defaultPortfolioContent, type PortfolioContent } from "../shared/portfolioContent";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -95,7 +95,17 @@ export async function getPortfolioContent(): Promise<PortfolioContent | undefine
   if (!db) return undefined;
   const result = await db.select().from(portfolioSettings).where(eq(portfolioSettings.id, 1)).limit(1);
   if (!result[0]) return undefined;
-  return JSON.parse(result[0].content) as PortfolioContent;
+  const saved = JSON.parse(result[0].content) as Partial<PortfolioContent>;
+  return {
+    ...defaultPortfolioContent,
+    ...saved,
+    profile: { ...defaultPortfolioContent.profile, ...saved.profile },
+    about: { ...defaultPortfolioContent.about, ...saved.about },
+    project: { ...defaultPortfolioContent.project, ...saved.project },
+    skills: { ...defaultPortfolioContent.skills, ...saved.skills },
+    contact: { ...defaultPortfolioContent.contact, ...saved.contact },
+    links: { ...defaultPortfolioContent.links, ...saved.links },
+  };
 }
 
 export async function savePortfolioContent(content: PortfolioContent): Promise<void> {
