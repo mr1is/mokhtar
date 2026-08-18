@@ -5,9 +5,9 @@ export type SkillCategoryKey = "frontend" | "backend" | "database" | "frameworks
 
 export const englishPortfolioContent: PortfolioContent = {
   profile: {
-    role: "Software Engineer · Technical Support Manager at EMC",
+    role: "Software Engineer · Technology and Technical Support Manager at EMC",
     heroTitle: "I design systems\nthat work clearly.",
-    heroDescription: "Mokhtar Abdullah Ahmed Albartani is a software engineer focused on software development and database design. He currently leads technical support at EMC, delivering practical digital solutions that support business and project growth.",
+    heroDescription: "Mokhtar Abdullah Ahmed Albartani is a software engineer focused on software development and database design. He currently leads technology and technical support at EMC, delivering practical digital solutions that support business and project growth.",
     city: "Sana'a, Yemen",
   },
   about: {
