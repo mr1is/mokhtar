@@ -10,6 +10,7 @@ import {
   Code2,
   Database,
   Github,
+  Globe2,
   GraduationCap,
   Instagram,
   Linkedin,
@@ -26,22 +27,17 @@ import {
 import { useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { defaultPortfolioContent } from "@shared/portfolioContent";
+import { englishPortfolioContent, getSkillCategories, portfolioUiCopy } from "@shared/portfolioTranslations";
 import { portfolioVisuals } from "@shared/portfolioVisuals";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 
 const portraitUrl = portfolioVisuals.portrait;
 const assets = portfolioVisuals;
 
-const navItems = [
-  ["نبذة", "#about"],
-  ["المسار", "#experience"],
-  ["المهارات", "#skills"],
-  ["التعليم", "#education"],
-];
-
 function SectionLabel({ number, label }: { number: string; label: string }) {
   return (
-    <div className="section-label" aria-label={`القسم ${number}: ${label}`}>
+    <div className="section-label" aria-label={`${number}: ${label}`}>
       <span>{number}</span>
       <i />
       <p>{label}</p>
@@ -55,11 +51,13 @@ function renderLines(value: string) {
 
 export default function Home() {
   const { data: savedContent } = trpc.portfolio.get.useQuery();
-  const portfolio = savedContent ?? defaultPortfolioContent;
+  const { language, toggleLanguage } = useLanguage();
+  const portfolio = language === "en" ? englishPortfolioContent : savedContent ?? defaultPortfolioContent;
+  const copy = portfolioUiCopy[language];
   const { theme, toggleTheme } = useTheme();
+  const navItems = copy.nav.map((label, index) => [label, ["#about", "#experience", "#skills", "#education"][index]] as const);
   const profileLinks = portfolio.links;
-  const programmingLanguages = portfolio.skills.programming;
-  const frameworks = portfolio.skills.frameworks;
+  const skillCategories = getSkillCategories(portfolio.skills);
   const technicalSkills = portfolio.skills.technical;
   const professionalSkills = portfolio.skills.professional;
 
@@ -88,13 +86,13 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="portfolio-shell" dir="rtl">
+    <div className="portfolio-shell" dir={language === "ar" ? "rtl" : "ltr"} lang={language}>
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="العودة إلى بداية الصفحة">
-          <img src={assets.logo} alt="رمز علامة مختار البرتاني" />
+        <a className="brand" href="#top" aria-label={copy.footer.top}>
+          <img src={assets.logo} alt={language === "ar" ? "رمز علامة مختار البرتاني" : "Mokhtar Albartani brand mark"} />
           <span>
-            <b>مختار البرتاني</b>
-            <small>Software Engineer</small>
+            <b>{copy.brandName}</b>
+            <small>{copy.brandRole}</small>
           </span>
         </a>
 
@@ -109,14 +107,18 @@ export default function Home() {
             className="theme-toggle"
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === "dark" ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الليلي"}
-            title={theme === "dark" ? "الوضع الفاتح" : "الوضع الليلي"}
+            aria-label={theme === "dark" ? copy.themeLight : copy.themeDark}
+            title={theme === "dark" ? copy.themeLight : copy.themeDark}
           >
             {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
-            <span>{theme === "dark" ? "فاتح" : "ليلي"}</span>
+            <span>{theme === "dark" ? copy.themeLight : copy.themeDark}</span>
+          </button>
+          <button className="language-toggle" type="button" onClick={toggleLanguage} aria-label={copy.languageTitle} title={copy.languageTitle}>
+            <Globe2 size={16} aria-hidden="true" />
+            <span>{copy.languageButton}</span>
           </button>
           <a className="header-contact" href="#contact">
-            <span>تواصل مباشر</span>
+            <span>{copy.directContact}</span>
             <ArrowUpLeft size={16} strokeWidth={2.2} />
           </a>
         </div>
@@ -137,24 +139,24 @@ export default function Home() {
             <p className="hero-description">{portfolio.profile.heroDescription}</p>
             <div className="hero-actions">
               <a className="button-primary" href="#contact">
-                لنتحدث عن مشروعك <ArrowDownLeft size={18} />
+                {copy.talk} <ArrowDownLeft size={18} />
               </a>
-              <a className="text-link" href="#experience">استكشف المسار المهني <span>←</span></a>
+              <a className="text-link" href="#experience">{copy.explore} <span>←</span></a>
             </div>
           </div>
 
           <div className="hero-portrait reveal reveal-delay">
             <div className="portrait-frame">
-              <img src={portraitUrl} alt="مختار عبدالله أحمد البرتاني" />
-              <div className="portrait-stamp"><span>م.ب</span><i>·</i><b>01</b></div>
+              <img src={portraitUrl} alt={language === "ar" ? "مختار عبدالله أحمد البرتاني" : "Mokhtar Abdullah Ahmed Albartani"} />
+              <div className="portrait-stamp"><span>{language === "ar" ? "م.ب" : "MA"}</span><i>·</i><b>01</b></div>
             </div>
-            <p className="portrait-caption"><span>مقيم في</span> {portfolio.profile.city} <i /></p>
+            <p className="portrait-caption"><span>{copy.resident}</span> {portfolio.profile.city} <i /></p>
           </div>
 
           <div className="hero-footnote">
-            <span>من الفكرة إلى النظام</span>
+            <span>{copy.footnote[0]}</span>
             <i />
-            <span>حلول رقمية قابلة للتنفيذ</span>
+            <span>{copy.footnote[1]}</span>
           </div>
         </section>
 
@@ -162,9 +164,9 @@ export default function Home() {
           <div className="number-watermark" aria-hidden="true">02</div>
           <div className="wide-layout">
             <aside className="side-meta">
-              <SectionLabel number="02" label="النبذة" />
-              <p>منهجية عملية</p>
-              <span>تحليل → تصميم → تنفيذ</span>
+              <SectionLabel number="02" label={copy.about.section} />
+              <p>{copy.about.method}</p>
+              <span>{copy.about.flow}</span>
             </aside>
             <div className="about-content">
               <p className="intro-kicker">{portfolio.about.kicker}</p>
@@ -173,62 +175,60 @@ export default function Home() {
                 <p>{portfolio.about.firstParagraph}</p>
                 <p>{portfolio.about.secondParagraph}</p>
               </div>
-              <div className="mini-stats" aria-label="مجالات التركيز">
-                <div><Code2 size={20} /><span>تطوير المواقع<br />والتطبيقات</span></div>
-                <div><Database size={20} /><span>الأنظمة<br />المؤسسية</span></div>
-                <div><UserRoundCheck size={20} /><span>الدعم وتدريب<br />المستخدمين</span></div>
+              <div className="mini-stats" aria-label={copy.about.focus}>
+                <div><Code2 size={20} /><span>{renderLines(copy.about.web)}</span></div>
+                <div><Database size={20} /><span>{renderLines(copy.about.systems)}</span></div>
+                <div><UserRoundCheck size={20} /><span>{renderLines(copy.about.support)}</span></div>
               </div>
             </div>
             <figure className="blueprint-card">
-              <img src={assets.blueprint} alt="رسم تجريدي لنظام مؤسسي مترابط" />
-              <figcaption><span>إطار العمل</span><b>Systems / Thinking</b></figcaption>
+              <img src={assets.blueprint} alt={language === "ar" ? "رسم تجريدي لنظام مؤسسي مترابط" : "Abstract diagram of an interconnected enterprise system"} />
+              <figcaption><span>{copy.about.framework}</span><b>Systems / Thinking</b></figcaption>
             </figure>
           </div>
         </section>
 
         <section className="project-section" id="experience" aria-labelledby="project-title">
           <div className="project-heading">
-            <SectionLabel number="03" label="تجربة مختارة" />
-            <p>مشروع يترجم الاهتمام بالأنظمة المتصلة والطاقة المستدامة إلى حل تطبيقي.</p>
+            <SectionLabel number="03" label={copy.project.section} />
+            <p>{copy.project.description}</p>
           </div>
           <article className="featured-project">
             <div className="project-copy">
-              <span className="project-index">01 / مشروع تطبيقي</span>
+              <span className="project-index">{copy.project.index}</span>
               <h2 id="project-title">{renderLines(portfolio.project.title)}</h2>
               <p>{portfolio.project.description}</p>
-              <div className="project-tags" aria-label="سمات المشروع">
+              <div className="project-tags" aria-label={copy.project.tags}>
                 {portfolio.project.tags.map(tag => <span key={tag}>{tag}</span>)}
               </div>
             </div>
             <figure className="project-visual">
-              <img src={assets.weather} alt="تمثيل بصري لمحطة مناخية تعمل بالطاقة المتجددة" />
-              <figcaption><i /> حل هندسي قابل للتوسع</figcaption>
+              <img src={assets.weather} alt={language === "ar" ? "تمثيل بصري لمحطة مناخه تعمل بالطاقة المتجددة" : "Visual representation of a renewable-energy weather station"} />
+              <figcaption><i /> {copy.project.caption}</figcaption>
             </figure>
           </article>
         </section>
 
         <section className="career-section" aria-labelledby="career-title">
           <div className="career-title-block">
-            <SectionLabel number="04" label="الخبرات المهنية" />
-            <h2 id="career-title">مسار متحرك،<br />يبني <em>الثقة</em> بالنظام.</h2>
-            <p className="experience-hint">اختر أي بطاقة لاستكشاف الدور، نطاق العمل، والأثر التقني.</p>
+            <SectionLabel number="04" label={copy.career.section} />
+            <h2 id="career-title">{renderLines(copy.career.title)}</h2>
+            <p className="experience-hint">{copy.career.hint}</p>
             <div className="career-rail" aria-hidden="true"><span>NOW</span><i /><b>2026</b></div>
           </div>
           <div className="experience-list">
             <details className="experience-card current" open>
               <summary>
-                <span className="experience-status"><i />العمل الحالي</span>
-                <span className="experience-mark emc-mark"><img className="emc-logo-image" src={assets.emcLogo} alt="شعار EMC" /></span>
-                <span className="experience-role"><b>Technical Support Manager</b><small>Educational Mastar Central · مستقل</small></span>
-                <span className="experience-time"><b>مارس 2026 — الآن</b><small>اليمن · عن بُعد</small></span>
+                <span className="experience-status"><i />{copy.career.current}</span>
+                <span className="experience-mark emc-mark"><img className="emc-logo-image" src={assets.emcLogo} alt="EMC logo" /></span>
+                <span className="experience-role"><b>Technical Support Manager</b><small>{copy.career.emcSub}</small></span>
+                <span className="experience-time"><b>{copy.career.now}</b><small>{copy.career.remote}</small></span>
                 <ChevronDown aria-hidden="true" />
               </summary>
               <div className="experience-detail">
-                <div className="experience-brief"><Headphones size={22} /><p>إدارة العمليات التقنية والدعم عن بُعد لمركز Educational Mastar Central في اليمن، لضمان استمرارية الخدمة وكفاءة الأنظمة.</p></div>
+                <div className="experience-brief"><Headphones size={22} /><p>{copy.career.emcBrief}</p></div>
                 <ul>
-                  <li>تقديم الدعم الفني وحل المشكلات التقنية المعقدة بكفاءة.</li>
-                  <li>التعاون مع فرق متعددة التخصصات لتحسين أداء البرمجيات وتجربة المستخدم.</li>
-                  <li>تطوير إجراءات استكشاف الأخطاء لتعزيز سرعة الاستجابة ورضا المستفيدين.</li>
+                  {copy.career.emcPoints.map(point => <li key={point}>{point}</li>)}
                 </ul>
                 <div className="experience-tags"><span>Remote Support</span><span>Operations</span><span>UX</span></div>
               </div>
@@ -236,41 +236,41 @@ export default function Home() {
 
             <details className="experience-card">
               <summary>
-                <span className="experience-status">دوام جزئي</span>
+                <span className="experience-status">{copy.career.partTime}</span>
                 <span className="experience-mark muted-mark"><Code2 size={21} /></span>
-                <span className="experience-role"><b>Software Engineer | Systems &amp; Database Designer</b><small>alsaifi company · دوام جزئي</small></span>
-                <span className="experience-time"><b>ديسمبر 2025 — الآن</b><small>اليمن · حضوري</small></span>
+                <span className="experience-role"><b>Software Engineer | Systems &amp; Database Designer</b><small>{copy.career.alsaifiSub}</small></span>
+                <span className="experience-time"><b>{language === "ar" ? "ديسمبر 2025 — الآن" : "Dec 2025 — Present"}</b><small>{copy.career.onsite}</small></span>
                 <ChevronDown aria-hidden="true" />
               </summary>
               <div className="experience-detail">
-                <div className="experience-brief"><Database size={22} /><p>دور برمجي يركز على تطوير البرمجيات، وتصميم الأنظمة وقواعد البيانات بما يخدم احتياجات الأعمال.</p></div>
+                <div className="experience-brief"><Database size={22} /><p>{copy.career.alsaifiBrief}</p></div>
                 <div className="experience-tags"><span>Software Development</span><span>Systems Design</span><span>Databases</span></div>
               </div>
             </details>
 
             <details className="experience-card">
               <summary>
-                <span className="experience-status">خبرة سابقة</span>
+                <span className="experience-status">{copy.career.previous}</span>
                 <span className="experience-mark muted-mark"><BriefcaseBusiness size={21} /></span>
-                <span className="experience-role"><b>مسؤول إدخال بيانات</b><small>منظمة اتحاد نساء اليمن</small></span>
-                <span className="experience-time"><b>بيئة مؤسسية</b><small>تنظيم وتدفق البيانات</small></span>
+                <span className="experience-role"><b>{copy.career.dataRole}</b><small>{copy.career.dataOrg}</small></span>
+                <span className="experience-time"><b>{copy.career.institutional}</b><small>{copy.career.dataFlow}</small></span>
                 <ChevronDown aria-hidden="true" />
               </summary>
               <div className="experience-detail">
-                <div className="experience-brief"><BriefcaseBusiness size={22} /><p>تنظيم البيانات ودعم تدفق المعلومات ضمن بيئة مؤسسية بهدف الوصول إلى بيانات أكثر موثوقية وسهولة في الاستخدام.</p></div>
+                <div className="experience-brief"><BriefcaseBusiness size={22} /><p>{copy.career.dataBrief}</p></div>
               </div>
             </details>
 
             <details className="experience-card">
               <summary>
-                <span className="experience-status">خبرات متعددة</span>
+                <span className="experience-status">{copy.career.multiple}</span>
                 <span className="experience-mark muted-mark"><ServerCog size={21} /></span>
-                <span className="experience-role"><b>الدعم الفني والتدريب والحلول التقنية</b><small>خدمات وأنظمة الحاسوب · أعمال تطبيقية مستقلة</small></span>
-                <span className="experience-time"><b>حلول عملية</b><small>دعم · تدريب · تصميم</small></span>
+                <span className="experience-role"><b>{copy.career.multiRole}</b><small>{copy.career.multiSub}</small></span>
+                <span className="experience-time"><b>{copy.career.practical}</b><small>{copy.career.supportDesign}</small></span>
                 <ChevronDown aria-hidden="true" />
               </summary>
               <div className="experience-detail">
-                <div className="experience-brief"><Sparkles size={22} /><p>حل المشكلات التقنية وتدريب المستخدمين، إلى جانب التصميم الجرافيكي وأعمال تقنية ميدانية مثل تركيب وصيانة كاميرات المراقبة.</p></div>
+                <div className="experience-brief"><Sparkles size={22} /><p>{copy.career.multiBrief}</p></div>
                 <div className="experience-tags"><span>Technical Support</span><span>Training</span><span>Graphic Design</span></div>
               </div>
             </details>
@@ -279,65 +279,66 @@ export default function Home() {
 
         <section className="skills-section" id="skills" aria-labelledby="skills-title">
           <div className="skills-head">
-            <SectionLabel number="05" label="مجموعة الأدوات" />
-            <h2 id="skills-title">مهارات تخدم<br />نظاماً أفضل.</h2>
+            <SectionLabel number="05" label={copy.skills.section} />
+            <h2 id="skills-title">{renderLines(copy.skills.title)}</h2>
           </div>
           <div className="skills-main">
             <div className="skill-group">
-              <p className="skill-label">التقنية</p>
-              <div className="language-strip" aria-label="لغات البرمجة">
-                <span>لغات البرمجة</span>
-                <div>{programmingLanguages.map((language) => <b key={language} dir="ltr">{language}</b>)}</div>
+              <p className="skill-label">{copy.skills.technical}</p>
+              <div className="skill-category-grid">
+                {skillCategories.map(category => (
+                  <section className="skill-category" key={category.key} aria-label={copy.skills[category.key]}>
+                    <p>{copy.skills[category.key]}</p>
+                    <div>{category.items.map(item => <b key={item} dir="ltr">{item}</b>)}</div>
+                  </section>
+                ))}
               </div>
-              <div className="language-strip" aria-label="أطر العمل والتقنيات">
-                <span>أطر العمل</span>
-                <div>{frameworks.map((framework) => <b key={framework} dir="ltr">{framework}</b>)}</div>
-              </div>
+              <p className="skill-sub-label">{copy.skills.systems}</p>
               <div className="skill-cloud">
                 {technicalSkills.map((skill, index) => <span className={index < 2 ? "featured-skill" : ""} key={skill}>{skill}</span>)}
               </div>
             </div>
             <div className="skill-group human-skills">
-              <p className="skill-label">الإنسانية والمهنية</p>
+              <p className="skill-label">{copy.skills.professional}</p>
               <div className="skill-list">
                 {professionalSkills.map((skill, index) => <p key={skill}><b>{String(index + 1).padStart(2, "0")}</b>{skill}</p>)}
               </div>
             </div>
             <figure className="support-visual">
-              <img src={assets.support} alt="رسم تجريدي لدعم المستخدمين وتدريبهم" />
+              <img src={assets.support} alt={language === "ar" ? "رسم تجريدي لدعم المستخدمين وتدريبهم" : "Abstract illustration of user support and training"} />
             </figure>
           </div>
         </section>
 
         <section className="education-section" id="education" aria-labelledby="education-title">
           <div className="education-header">
-            <SectionLabel number="06" label="التعليم" />
-            <h2 id="education-title">معرفة أكاديمية<br />تساند الممارسة.</h2>
+            <SectionLabel number="06" label={copy.education.section} />
+            <h2 id="education-title">{renderLines(copy.education.title)}</h2>
             <GraduationCap className="education-icon" size={42} strokeWidth={1.4} aria-hidden="true" />
           </div>
           <div className="education-list">
             <article>
               <p className="year">2022 — 2026</p>
-              <div><h3>جامعة آزال للعلوم والتكنولوجيا</h3><p>كلية الحاسوب · بكالوريوس علوم الحاسوب</p></div>
+              <div><h3>{copy.education.university}</h3><p>{copy.education.universityInfo}</p></div>
               <span>01</span>
             </article>
             <article>
               <p className="year">2015 — 2016</p>
-              <div><h3>المعهد الأمريكي الفرنسي</h3><p>دبلوم متوسط لغة إنجليزية ودبلوم سكرتارية</p></div>
+              <div><h3>{copy.education.institute}</h3><p>{copy.education.instituteInfo}</p></div>
               <span>02</span>
             </article>
             <article>
               <p className="year">2015 — 2016</p>
-              <div><h3>مدرسة الثورة النموذجية</h3><p>ثانوية عامة، القسم العلمي · معدل 83%</p></div>
+              <div><h3>{copy.education.school}</h3><p>{copy.education.schoolInfo}</p></div>
               <span>03</span>
             </article>
           </div>
         </section>
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
-          <div className="contact-orbit" aria-hidden="true"><span>م.ب</span><i /><b>CONTACT</b></div>
+          <div className="contact-orbit" aria-hidden="true"><span>{language === "ar" ? "م.ب" : "MA"}</span><i /><b>CONTACT</b></div>
           <div className="contact-copy">
-            <p className="eyebrow"><Mail size={15} /> افتح مساحة للحوار</p>
+            <p className="eyebrow"><Mail size={15} /> {copy.contact.eyebrow}</p>
             <h2 id="contact-title">{renderLines(portfolio.contact.title)}</h2>
             <p>{portfolio.contact.description}</p>
           </div>
@@ -347,17 +348,17 @@ export default function Home() {
               <a href={profileLinks.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span><small>LinkedIn</small><b dir="ltr">Mokhtar Albartani</b></span><ArrowUpLeft size={18} /></a>
               <a href={profileLinks.instagram} target="_blank" rel="noreferrer"><Instagram size={19} /><span><small>Instagram</small><b dir="ltr">@mr1is</b></span><ArrowUpLeft size={18} /></a>
               <a href={`mailto:${profileLinks.outlook}`}><Mail size={19} /><span><small>Outlook</small><b dir="ltr">{profileLinks.outlook}</b></span><ArrowUpLeft size={18} /></a>
-              <a href={`mailto:${profileLinks.gmail}`}><Mail size={19} /><span><small>البريد الإلكتروني</small><b>{profileLinks.gmail}</b></span><ArrowUpLeft size={18} /></a>
+              <a href={`mailto:${profileLinks.gmail}`}><Mail size={19} /><span><small>{copy.contact.email}</small><b>{profileLinks.gmail}</b></span><ArrowUpLeft size={18} /></a>
               <a href={profileLinks.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} /><span><small>WhatsApp</small><b dir="ltr">{profileLinks.phone}</b></span><ArrowUpLeft size={18} /></a>
-              <div><MapPin size={19} /><span><small>الموقع</small><b>صنعاء، اليمن</b></span></div>
+              <div><MapPin size={19} /><span><small>{copy.contact.location}</small><b>{copy.contact.locationValue}</b></span></div>
             </div>
           </div>
         </section>
       </main>
 
       <footer className="site-footer">
-        <p>© 2026 مختار عبدالله أحمد البرتاني</p>
-        <a href="#top">العودة للأعلى <span>↑</span></a>
+        <p>{copy.footer.copyright}</p>
+        <a href="#top">{copy.footer.top} <span>↑</span></a>
         <p>Arabic / English</p>
       </footer>
     </div>
