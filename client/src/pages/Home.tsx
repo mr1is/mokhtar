@@ -32,7 +32,6 @@ import { portfolioVisuals } from "@shared/portfolioVisuals";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 
-const portraitUrl = portfolioVisuals.portrait;
 const assets = portfolioVisuals;
 
 function SectionLabel({ number, label }: { number: string; label: string }) {
@@ -53,6 +52,7 @@ export default function Home() {
   const { data: savedContent } = trpc.portfolio.get.useQuery();
   const { language, toggleLanguage } = useLanguage();
   const portfolio = language === "en" ? englishPortfolioContent : savedContent ?? defaultPortfolioContent;
+  const portraitUrl = savedContent?.profile.portraitUrl ?? portfolio.profile.portraitUrl;
   const copy = portfolioUiCopy[language];
   const { theme, toggleTheme } = useTheme();
   const navItems = copy.nav.map((label, index) => [label, ["#about", "#experience", "#skills", "#education"][index]] as const);

@@ -7,6 +7,8 @@ import { portfolioContentSchema } from "./portfolioSchema";
 import { portfolioOwnerProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { canManagePortfolio } from "./portfolioAccess";
 import { ENV } from "./_core/env";
+import { storagePut } from "./storage";
+import { decodePortraitUpload, isPortraitContentType, MAX_PORTRAIT_BASE64_LENGTH } from "./portfolioUpload";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -29,6 +31,12 @@ export const appRouter = router({
     update: portfolioOwnerProcedure.input(z.object({ content: portfolioContentSchema })).mutation(async ({ input }) => {
       await savePortfolioContent(input.content);
       return { success: true } as const;
+    }),
+    uploadPortrait: portfolioOwnerProcedure.input(z.object({ data: z.string().min(4).max(MAX_PORTRAIT_BASE64_LENGTH), contentType: z.string() })).mutation(async ({ input, ctx }) => {
+      if (!isPortraitContentType(input.contentType)) throw new Error("صيغة الصورة غير مدعومة. استخدم JPEG أو PNG أو WebP.");
+      const { bytes, extension } = decodePortraitUpload(input.data, input.contentType);
+      const { url } = await storagePut(`portfolio/portraits/${ctx.user.openId}-${Date.now()}.${extension}`, bytes, input.contentType);
+      return { url } as const;
     }),
   }),
 

@@ -8,18 +8,18 @@ const manifest = JSON.parse(
 ) as { background_color: string; theme_color: string; icons: Array<{ src: string; purpose?: string }> };
 
 describe("site icon metadata", () => {
-  it("uses the updated portfolio icon for browser and Apple shortcuts", () => {
-    expect(indexHtml).toContain('rel="icon" type="image/png" sizes="192x192" href="/manus-storage/pwa-icon-192_44f510e7.png"');
-    expect(indexHtml).toContain('rel="apple-touch-icon" sizes="180x180" href="/manus-storage/pwa-icon-192_44f510e7.png"');
+  it("uses the M monogram icon for browser and Apple shortcuts", () => {
+    expect(indexHtml).toContain('rel="icon" type="image/png" sizes="192x192" href="/manus-storage/mokhtar-m-pwa-192_77fa2378.png"');
+    expect(indexHtml).toContain('rel="apple-touch-icon" sizes="180x180" href="/manus-storage/mokhtar-m-pwa-192_77fa2378.png"');
   });
 
   it("links the install manifest with the portfolio background colour", () => {
-    expect(indexHtml).toContain('rel="manifest" href="/site.webmanifest?v=2"');
+    expect(indexHtml).toContain('rel="manifest" href="/site.webmanifest?v=3"');
     expect(manifest.background_color).toBe("#17324A");
     expect(manifest.theme_color).toBe("#17324A");
     expect(manifest.icons).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ src: "/manus-storage/pwa-icon-maskable-512_22c97e40.png", purpose: "maskable" }),
+        expect.objectContaining({ src: "/manus-storage/mokhtar-m-pwa-maskable-512_2899e527.png", purpose: "maskable" }),
       ]),
     );
   });

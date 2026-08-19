@@ -1,5 +1,5 @@
 export type PortfolioContent = {
-  profile: { role: string; heroTitle: string; heroDescription: string; city: string };
+  profile: { role: string; heroTitle: string; heroDescription: string; city: string; portraitUrl: string };
   about: { kicker: string; title: string; firstParagraph: string; secondParagraph: string };
   project: { title: string; description: string; tags: string[] };
   skills: { programming: string[]; frameworks: string[]; technical: string[]; professional: string[] };
@@ -13,6 +13,7 @@ export const defaultPortfolioContent: PortfolioContent = {
     heroTitle: "أصمّم أنظمة\nتعمل بوضوح.",
     heroDescription: "مختار عبدالله أحمد البرتاني — مهندس برمجيات أعمل على تطوير البرمجيات وتصميم قواعد البيانات، وأدير حالياً التقنية والدعم الفني في مركز EMC؛ لأقدّم حلولاً رقمية فعّالة تدعم تطور الأعمال والمشاريع.",
     city: "صنعاء، اليمن",
+    portraitUrl: "/manus-storage/mokhtar-portrait_78f6c80c.jpg",
   },
   about: {
     kicker: "أفكر من منظور النظام، وأعمل بعين المصمم.",

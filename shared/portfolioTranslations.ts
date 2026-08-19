@@ -9,6 +9,7 @@ export const englishPortfolioContent: PortfolioContent = {
     heroTitle: "I design systems\nthat work clearly.",
     heroDescription: "Mokhtar Abdullah Ahmed Albartani is a software engineer focused on software development and database design. He currently leads technology and technical support at EMC, delivering practical digital solutions that support business and project growth.",
     city: "Sana'a, Yemen",
+    portraitUrl: "/manus-storage/mokhtar-portrait_78f6c80c.jpg",
   },
   about: {
     kicker: "I think in systems and work with a designer's eye.",
