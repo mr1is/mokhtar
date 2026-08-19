@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const indexHtml = readFileSync(resolve(process.cwd(), "client/index.html"), "utf8");
 const manifest = JSON.parse(
   readFileSync(resolve(process.cwd(), "client/public/site.webmanifest"), "utf8"),
-) as { background_color: string; theme_color: string; icons: Array<{ src: string; purpose?: string }> };
+) as { id: string; background_color: string; theme_color: string; icons: Array<{ src: string; purpose?: string }> };
 
 describe("site icon metadata", () => {
   it("uses the M monogram icon for browser and Apple shortcuts", () => {
@@ -13,9 +13,10 @@ describe("site icon metadata", () => {
     expect(indexHtml).toContain('rel="apple-touch-icon" sizes="180x180" href="/manus-storage/mokhtar-m-pwa-192_77fa2378.png"');
   });
 
-  it("links the install manifest with the portfolio background colour", () => {
-    expect(indexHtml).toContain('rel="manifest" href="/site.webmanifest?v=3"');
-    expect(manifest.background_color).toBe("#17324A");
+  it("links a fresh M-brand manifest with an ivory launch background", () => {
+    expect(indexHtml).toContain('rel="manifest" href="/site.webmanifest?v=4"');
+    expect(manifest.id).toBe("/mokhtar-m-app-v4");
+    expect(manifest.background_color).toBe("#f7f2e9");
     expect(manifest.theme_color).toBe("#17324A");
     expect(manifest.icons).toEqual(
       expect.arrayContaining([
