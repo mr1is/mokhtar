@@ -33,6 +33,34 @@ describe("بيانات البورتفوليو القابلة للتحديث", ()
     expect(parsed.customFields[0]).toMatchObject({ type: "link", section: "contact", position: 0 });
   });
 
+  it("يحفظ النصوص الثنائية اللغة للشهادات والحقول المخصصة مع الإبقاء على البيانات القديمة صالحة", () => {
+    const parsed = portfolioContentSchema.parse({
+      ...defaultPortfolioContent,
+      certificates: [{
+        id: "certificate-1",
+        title: "شهادة الإنترنت المظلم",
+        titleTranslations: { ar: "شهادة الإنترنت المظلم", en: "Dark Web Certificate" },
+        issuedBy: "العطاء الرقمية",
+        issuedByTranslations: { ar: "العطاء الرقمية", en: "Digital Giving" },
+        fileUrl: "/manus-storage/certificate.pdf",
+        contentType: "application/pdf",
+      }],
+      customFields: [{
+        id: "custom-text-1",
+        label: "مجال التركيز",
+        labelTranslations: { ar: "مجال التركيز", en: "Focus area" },
+        type: "text",
+        value: "الأمن السيبراني",
+        valueTranslations: { ar: "الأمن السيبراني", en: "Cybersecurity" },
+        section: "skills",
+        position: 0,
+      }],
+    });
+
+    expect(parsed.certificates[0].titleTranslations?.en).toBe("Dark Web Certificate");
+    expect(parsed.customFields[0].valueTranslations?.en).toBe("Cybersecurity");
+  });
+
   it("يوفر البيانات الافتراضية عند عدم وجود إعدادات محفوظة بعد", () => {
     const savedContent = null;
     expect(savedContent ?? defaultPortfolioContent).toEqual(defaultPortfolioContent);

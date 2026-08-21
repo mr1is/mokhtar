@@ -6,12 +6,18 @@ const url = z.string().trim().url().max(1000);
 const managedStorageUrl = z.string().trim().startsWith("/manus-storage/").max(1000);
 const identifier = z.string().trim().regex(/^[a-zA-Z0-9_-]{8,80}$/);
 const documentContentType = z.enum(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
+const localizedText = z.object({
+  ar: text,
+  en: text,
+}).strict();
 
 export const customFieldSchema = z.object({
   id: identifier,
   label: text.max(160),
+  labelTranslations: localizedText.optional(),
   type: z.enum(customFieldTypes),
   value: z.string().trim().min(1).max(5000),
+  valueTranslations: localizedText.optional(),
   section: z.enum(customFieldSections),
   position: z.number().int().min(0).max(1000),
 }).superRefine((field, ctx) => {
@@ -26,8 +32,10 @@ export const customFieldSchema = z.object({
 export const certificateSchema = z.object({
   id: identifier,
   title: text.max(200),
+  titleTranslations: localizedText.optional(),
   fileUrl: managedStorageUrl,
   issuedBy: z.string().trim().max(200).optional(),
+  issuedByTranslations: localizedText.optional(),
   year: z.string().trim().max(32).optional(),
   contentType: documentContentType,
 });

@@ -4,11 +4,19 @@ export const customFieldSections = ["hero", "about", "experience", "skills", "ed
 export type CustomFieldType = (typeof customFieldTypes)[number];
 export type CustomFieldSection = (typeof customFieldSections)[number];
 
+/** نص محفوظ باللغتين للعرض وفق لغة الزائر. */
+export type LocalizedText = {
+  ar: string;
+  en: string;
+};
+
 export type PortfolioCertificate = {
   id: string;
   title: string;
+  titleTranslations?: LocalizedText;
   fileUrl: string;
   issuedBy?: string;
+  issuedByTranslations?: LocalizedText;
   year?: string;
   contentType: "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
 };
@@ -22,8 +30,10 @@ export type PortfolioResume = {
 export type PortfolioCustomField = {
   id: string;
   label: string;
+  labelTranslations?: LocalizedText;
   type: CustomFieldType;
   value: string;
+  valueTranslations?: LocalizedText;
   section: CustomFieldSection;
   position: number;
 };
