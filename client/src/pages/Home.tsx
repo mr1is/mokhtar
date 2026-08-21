@@ -9,6 +9,8 @@ import {
   ChevronDown,
   Code2,
   Database,
+  Download,
+  FileText,
   Github,
   Globe2,
   GraduationCap,
@@ -24,9 +26,9 @@ import {
   Sun,
   UserRoundCheck,
 } from "lucide-react";
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { trpc } from "@/lib/trpc";
-import { defaultPortfolioContent } from "@shared/portfolioContent";
+import { defaultPortfolioContent, type CustomFieldSection, type PortfolioCustomField } from "@shared/portfolioContent";
 import { englishPortfolioContent, getSkillCategories, portfolioUiCopy } from "@shared/portfolioTranslations";
 import { portfolioVisuals } from "@shared/portfolioVisuals";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -48,10 +50,33 @@ function renderLines(value: string) {
   return value.split("\n").map((line, index, lines) => <span key={`${line}-${index}`}>{line}{index < lines.length - 1 && <br />}</span>);
 }
 
+function CustomFields({ fields, language, className = "" }: { fields: PortfolioCustomField[]; language: "ar" | "en"; className?: string }) {
+  if (!fields.length) return null;
+  const title = language === "ar" ? "تفاصيل إضافية" : "Additional details";
+  const open = language === "ar" ? "عرض" : "Open";
+  const download = language === "ar" ? "تنزيل" : "Download";
+
+  return <aside className={`portfolio-custom-fields ${className}`} aria-label={title}>
+    <p className="custom-fields-title"><i />{title}</p>
+    <div className="custom-fields-grid">
+      {fields.map(field => <div className="custom-field-item" key={field.id}>
+        <small>{field.label}</small>
+        {field.type === "text" ? <p>{field.value}</p> : <a href={field.value} target="_blank" rel="noreferrer" download={field.type === "file" ? true : undefined}><span>{field.type === "file" ? <FileText size={15} /> : <ArrowUpLeft size={15} />}{field.type === "file" ? download : open}</span><ArrowUpLeft size={14} aria-hidden="true" /></a>}
+      </div>)}
+    </div>
+  </aside>;
+}
+
 export default function Home() {
   const { data: savedContent } = trpc.portfolio.get.useQuery();
   const { language, toggleLanguage } = useLanguage();
-  const portfolio = language === "en" ? englishPortfolioContent : savedContent ?? defaultPortfolioContent;
+  const translatedPortfolio = language === "en" ? englishPortfolioContent : savedContent ?? defaultPortfolioContent;
+  const portfolio = {
+    ...translatedPortfolio,
+    certificates: savedContent?.certificates ?? defaultPortfolioContent.certificates,
+    resume: savedContent?.resume ?? defaultPortfolioContent.resume,
+    customFields: savedContent?.customFields ?? defaultPortfolioContent.customFields,
+  };
   const portraitUrl = savedContent?.profile.portraitUrl ?? portfolio.profile.portraitUrl;
   const copy = portfolioUiCopy[language];
   const { theme, toggleTheme } = useTheme();
@@ -60,6 +85,7 @@ export default function Home() {
   const skillCategories = getSkillCategories(portfolio.skills);
   const technicalSkills = portfolio.skills.technical;
   const professionalSkills = portfolio.skills.professional;
+  const fieldsFor = (section: CustomFieldSection) => portfolio.customFields.filter(field => field.section === section).sort((a, b) => a.position - b.position);
 
   useEffect(() => {
     const cards = Array.from(document.querySelectorAll<HTMLElement>(".experience-card"));
@@ -137,11 +163,13 @@ export default function Home() {
             <p className="eyebrow"><Sparkles size={15} /> {portfolio.profile.role}</p>
             <h1 id="hero-title">{renderLines(portfolio.profile.heroTitle)}</h1>
             <p className="hero-description">{portfolio.profile.heroDescription}</p>
+            <CustomFields fields={fieldsFor("hero")} language={language} className="hero-custom-fields" />
             <div className="hero-actions">
               <a className="button-primary" href="#contact">
                 {copy.talk} <ArrowDownLeft size={18} />
               </a>
               <a className="text-link" href="#experience">{copy.explore} <span>←</span></a>
+              {portfolio.resume && <a className="resume-download" href={portfolio.resume.fileUrl} download={portfolio.resume.fileName}><Download size={16} />{language === "ar" ? "تنزيل السيرة الذاتية" : "Download résumé"}</a>}
             </div>
           </div>
 
@@ -180,6 +208,7 @@ export default function Home() {
                 <div><Database size={20} /><span>{renderLines(copy.about.systems)}</span></div>
                 <div><UserRoundCheck size={20} /><span>{renderLines(copy.about.support)}</span></div>
               </div>
+              <CustomFields fields={fieldsFor("about")} language={language} className="about-custom-fields" />
             </div>
             <figure className="blueprint-card">
               <img src={assets.blueprint} alt={language === "ar" ? "رسم تجريدي لنظام مؤسسي مترابط" : "Abstract diagram of an interconnected enterprise system"} />
@@ -274,6 +303,7 @@ export default function Home() {
                 <div className="experience-tags"><span>Technical Support</span><span>Training</span><span>Graphic Design</span></div>
               </div>
             </details>
+            <CustomFields fields={fieldsFor("experience")} language={language} className="experience-custom-fields" />
           </div>
         </section>
 
@@ -308,6 +338,7 @@ export default function Home() {
               <img src={assets.support} alt={language === "ar" ? "رسم تجريدي لدعم المستخدمين وتدريبهم" : "Abstract illustration of user support and training"} />
             </figure>
           </div>
+          <CustomFields fields={fieldsFor("skills")} language={language} className="section-custom-fields" />
         </section>
 
         <section className="education-section" id="education" aria-labelledby="education-title">
@@ -333,6 +364,17 @@ export default function Home() {
               <span>03</span>
             </article>
           </div>
+          {portfolio.certificates.length > 0 && <div className="certificate-area">
+            <div className="certificate-area-head"><p>{language === "ar" ? "الشهادات والوثائق" : "Certificates & documents"}</p><FileText size={19} /></div>
+            <div className="certificate-grid">
+              {portfolio.certificates.map((certificate, index) => <article className="certificate-card" key={certificate.id}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <div><h3>{certificate.title}</h3>{(certificate.issuedBy || certificate.year) && <p>{[certificate.issuedBy, certificate.year].filter(Boolean).join(" · ")}</p>}</div>
+                <a href={certificate.fileUrl} target="_blank" rel="noreferrer" download>{language === "ar" ? "عرض / تنزيل" : "Open / Download"}<ArrowUpLeft size={15} /></a>
+              </article>)}
+            </div>
+          </div>}
+          <CustomFields fields={fieldsFor("education")} language={language} className="section-custom-fields" />
         </section>
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
@@ -352,6 +394,7 @@ export default function Home() {
               <a href={profileLinks.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} /><span><small>WhatsApp</small><b dir="ltr">{profileLinks.phone}</b></span><ArrowUpLeft size={18} /></a>
               <div><MapPin size={19} /><span><small>{copy.contact.location}</small><b>{copy.contact.locationValue}</b></span></div>
             </div>
+            <CustomFields fields={fieldsFor("contact")} language={language} className="contact-custom-fields" />
           </div>
         </section>
       </main>
