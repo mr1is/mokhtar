@@ -3,12 +3,13 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { z } from "zod";
 import { getPortfolioContent, savePortfolioContent } from "./db";
-import { portfolioContentSchema } from "./portfolioSchema";
+import { customFieldSchema, portfolioContentSchema } from "./portfolioSchema";
 import { portfolioOwnerProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { canManagePortfolio } from "./portfolioAccess";
 import { ENV } from "./_core/env";
 import { storagePut } from "./storage";
-import { decodePortraitUpload, isPortraitContentType, MAX_PORTRAIT_BASE64_LENGTH } from "./portfolioUpload";
+import { defaultPortfolioContent } from "../shared/portfolioContent";
+import { decodeDocumentUpload, decodePortraitUpload, isDocumentContentType, isPortraitContentType, isResumeContentType, MAX_DOCUMENT_BASE64_LENGTH, MAX_PORTRAIT_BASE64_LENGTH } from "./portfolioUpload";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -37,6 +38,39 @@ export const appRouter = router({
       const { bytes, extension } = decodePortraitUpload(input.data, input.contentType);
       const { url } = await storagePut(`portfolio/portraits/${ctx.user.openId}-${Date.now()}.${extension}`, bytes, input.contentType);
       return { url } as const;
+    }),
+    uploadCertificate: portfolioOwnerProcedure.input(z.object({ data: z.string().min(4).max(MAX_DOCUMENT_BASE64_LENGTH), contentType: z.string() })).mutation(async ({ input, ctx }) => {
+      if (!isDocumentContentType(input.contentType)) throw new Error("صيغة الشهادة غير مدعومة. استخدم PDF أو JPEG أو PNG أو WebP.");
+      const { bytes, extension } = decodeDocumentUpload(input.data, input.contentType);
+      const { url } = await storagePut(`portfolio/certificates/${ctx.user.openId}-${Date.now()}.${extension}`, bytes, input.contentType);
+      return { url, contentType: input.contentType } as const;
+    }),
+    uploadResume: portfolioOwnerProcedure.input(z.object({ data: z.string().min(4).max(MAX_DOCUMENT_BASE64_LENGTH), contentType: z.string() })).mutation(async ({ input, ctx }) => {
+      if (!isResumeContentType(input.contentType)) throw new Error("يجب أن تكون السيرة الذاتية ملف PDF.");
+      const { bytes, extension } = decodeDocumentUpload(input.data, input.contentType);
+      const { url } = await storagePut(`portfolio/resumes/${ctx.user.openId}-${Date.now()}.${extension}`, bytes, input.contentType);
+      return { url, contentType: input.contentType } as const;
+    }),
+    uploadAttachment: portfolioOwnerProcedure.input(z.object({ data: z.string().min(4).max(MAX_DOCUMENT_BASE64_LENGTH), contentType: z.string() })).mutation(async ({ input, ctx }) => {
+      if (!isDocumentContentType(input.contentType)) throw new Error("صيغة الملف غير مدعومة. استخدم PDF أو JPEG أو PNG أو WebP.");
+      const { bytes, extension } = decodeDocumentUpload(input.data, input.contentType);
+      const { url } = await storagePut(`portfolio/attachments/${ctx.user.openId}-${Date.now()}.${extension}`, bytes, input.contentType);
+      return { url, contentType: input.contentType } as const;
+    }),
+    saveCustomField: portfolioOwnerProcedure.input(z.object({ field: customFieldSchema })).mutation(async ({ input }) => {
+      const content = (await getPortfolioContent()) ?? defaultPortfolioContent;
+      const exists = content.customFields.some(field => field.id === input.field.id);
+      const customFields = exists
+        ? content.customFields.map(field => field.id === input.field.id ? input.field : field)
+        : [...content.customFields, input.field];
+      await savePortfolioContent({ ...content, customFields });
+      return { customFields } as const;
+    }),
+    deleteCustomField: portfolioOwnerProcedure.input(z.object({ id: z.string().trim().regex(/^[a-zA-Z0-9_-]{8,80}$/) })).mutation(async ({ input }) => {
+      const content = (await getPortfolioContent()) ?? defaultPortfolioContent;
+      const customFields = content.customFields.filter(field => field.id !== input.id);
+      await savePortfolioContent({ ...content, customFields });
+      return { customFields } as const;
     }),
   }),
 

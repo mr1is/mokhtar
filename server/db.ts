@@ -105,6 +105,9 @@ export async function getPortfolioContent(): Promise<PortfolioContent | undefine
     skills: { ...defaultPortfolioContent.skills, ...saved.skills },
     contact: { ...defaultPortfolioContent.contact, ...saved.contact },
     links: { ...defaultPortfolioContent.links, ...saved.links },
+    certificates: saved.certificates ?? defaultPortfolioContent.certificates,
+    resume: saved.resume ?? defaultPortfolioContent.resume,
+    customFields: saved.customFields ?? defaultPortfolioContent.customFields,
   };
 }
 

@@ -1,3 +1,33 @@
+export const customFieldTypes = ["text", "link", "file"] as const;
+export const customFieldSections = ["hero", "about", "experience", "skills", "education", "contact"] as const;
+
+export type CustomFieldType = (typeof customFieldTypes)[number];
+export type CustomFieldSection = (typeof customFieldSections)[number];
+
+export type PortfolioCertificate = {
+  id: string;
+  title: string;
+  fileUrl: string;
+  issuedBy?: string;
+  year?: string;
+  contentType: "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
+};
+
+export type PortfolioResume = {
+  fileUrl: string;
+  fileName: string;
+  updatedAt: string;
+};
+
+export type PortfolioCustomField = {
+  id: string;
+  label: string;
+  type: CustomFieldType;
+  value: string;
+  section: CustomFieldSection;
+  position: number;
+};
+
 export type PortfolioContent = {
   profile: { role: string; heroTitle: string; heroDescription: string; city: string; portraitUrl: string };
   about: { kicker: string; title: string; firstParagraph: string; secondParagraph: string };
@@ -5,6 +35,9 @@ export type PortfolioContent = {
   skills: { programming: string[]; frameworks: string[]; technical: string[]; professional: string[] };
   contact: { title: string; description: string };
   links: { github: string; linkedin: string; instagram: string; whatsapp: string; outlook: string; gmail: string; phone: string };
+  certificates: PortfolioCertificate[];
+  resume: PortfolioResume | null;
+  customFields: PortfolioCustomField[];
 };
 
 export const defaultPortfolioContent: PortfolioContent = {
@@ -45,4 +78,7 @@ export const defaultPortfolioContent: PortfolioContent = {
     gmail: "mekhoo73@gmail.com",
     phone: "+967 774 044 182",
   },
+  certificates: [],
+  resume: null,
+  customFields: [],
 };

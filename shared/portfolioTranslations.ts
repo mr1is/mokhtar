@@ -41,6 +41,9 @@ export const englishPortfolioContent: PortfolioContent = {
     gmail: "mekhoo73@gmail.com",
     phone: "+967 774 044 182",
   },
+  certificates: [],
+  resume: null,
+  customFields: [],
 };
 
 const frontendLanguages = ["HTML", "CSS", "JavaScript", "TypeScript"];
