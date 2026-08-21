@@ -10,6 +10,7 @@ import { ENV } from "./_core/env";
 import { storagePut } from "./storage";
 import { defaultPortfolioContent } from "../shared/portfolioContent";
 import { decodeDocumentUpload, decodePortraitUpload, isDocumentContentType, isPortraitContentType, isResumeContentType, MAX_DOCUMENT_BASE64_LENGTH, MAX_PORTRAIT_BASE64_LENGTH } from "./portfolioUpload";
+import { localizePortfolioContent } from "./portfolioTranslation";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -30,8 +31,9 @@ export const appRouter = router({
       canEdit: canManagePortfolio({ userOpenId: ctx.user.openId, userRole: ctx.user.role, ownerOpenId: ENV.ownerOpenId }),
     })),
     update: portfolioOwnerProcedure.input(z.object({ content: portfolioContentSchema })).mutation(async ({ input }) => {
-      await savePortfolioContent(input.content);
-      return { success: true } as const;
+      const content = await localizePortfolioContent(input.content);
+      await savePortfolioContent(content);
+      return { success: true, content } as const;
     }),
     uploadPortrait: portfolioOwnerProcedure.input(z.object({ data: z.string().min(4).max(MAX_PORTRAIT_BASE64_LENGTH), contentType: z.string() })).mutation(async ({ input, ctx }) => {
       if (!isPortraitContentType(input.contentType)) throw new Error("صيغة الصورة غير مدعومة. استخدم JPEG أو PNG أو WebP.");
@@ -63,8 +65,9 @@ export const appRouter = router({
       const customFields = exists
         ? content.customFields.map(field => field.id === input.field.id ? input.field : field)
         : [...content.customFields, input.field];
-      await savePortfolioContent({ ...content, customFields });
-      return { customFields } as const;
+      const localizedContent = await localizePortfolioContent({ ...content, customFields });
+      await savePortfolioContent(localizedContent);
+      return { customFields: localizedContent.customFields } as const;
     }),
     deleteCustomField: portfolioOwnerProcedure.input(z.object({ id: z.string().trim().regex(/^[a-zA-Z0-9_-]{8,80}$/) })).mutation(async ({ input }) => {
       const content = (await getPortfolioContent()) ?? defaultPortfolioContent;
