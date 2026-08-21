@@ -169,6 +169,19 @@ html.dark { color-scheme: dark; }.dark { --ink: #e7f0f3; --ink-soft: #b3c6cf; --
 .dark .editor-reset-portrait { border-color: #668b9a; color: #eef7f9; background: #142c36; }
 .dark .editor-reset-portrait:hover { background: #234553; color: #fff; }
 .dark .editor-upload-error { color: #ffd1b8; }
+.editor-document-panel { background: rgba(247,242,233,.52); }
+.editor-document-row { background: rgba(255,253,247,.72); }
+.editor-document-link { color: var(--ink); transition: background .16s ease-out, color .16s ease-out; }
+.editor-document-link:hover { background: var(--ink); color: #fffdf7; }
+.editor-delete-button, .editor-move-button { border-color: #b9ac98; color: var(--ink); background: transparent; }
+.editor-delete-button:hover { border-color: #b56a3a; background: rgba(181,106,58,.1); color: #8c421d; }
+.editor-move-button:hover { border-color: #b56a3a; color: #8c421d; }
+.dark .editor-document-panel { background: rgba(6,19,27,.46); border-color: #426273; }
+.dark .editor-document-row { background: rgba(13,27,36,.72); border-color: #426273; }
+.dark .editor-document-link { color: #edf4f6; border-color: #668b9a; background: #142c36; }
+.dark .editor-document-link:hover { background: #234553; border-color: var(--copper-pale); color: #fff; }
+.dark .editor-delete-button, .dark .editor-move-button { color: #eef7f9; border-color: #668b9a; background: #142c36; }
+.dark .editor-delete-button:hover, .dark .editor-move-button:hover { background: #234553; color: #fff; border-color: var(--copper-pale); }
 .dark .editor-savebar { background: #102733; border-color: #4f7588; color: #eef6f7; box-shadow: 7px 7px 0 #07131a; }
 .dark .editor-save-button { background: var(--copper); color: #07131b; border: 1px solid var(--copper-pale); font-weight: 700; }
 .dark .editor-save-button:hover { background: var(--copper-pale); color: #07131b; }

@@ -36,6 +36,9 @@ vi.mock("@/lib/trpc", () => ({
       canEdit: { useQuery: () => ({ data: { canEdit: true }, isLoading: false }) },
       update: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       uploadPortrait: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+      uploadCertificate: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+      uploadResume: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+      uploadAttachment: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
     },
   },
 }));
@@ -58,6 +61,7 @@ describe("portfolio editor dark theme", () => {
     expect(css).toContain(".dark .editor-savebar");
     expect(css).toContain(".dark .editor-save-button");
     expect(css).toContain(".dark .editor-portrait-panel");
+    expect(css).toContain(".dark .editor-document-panel");
   });
 
   it("renders authenticated editing fields and a save bar carrying the dark-theme hook classes", () => {
@@ -71,6 +75,8 @@ describe("portfolio editor dark theme", () => {
     expect(markup).toContain("editor-portrait-panel");
     expect(markup).toContain("اختيار صورة جديدة");
     expect(markup).toContain("إلغاء تغيير الصورة");
+    expect(markup).toContain("الشهادات والسيرة الذاتية");
+    expect(markup).toContain("الحقول المخصصة");
     expect(markup).toContain("حفظ التعديلات");
   });
 });

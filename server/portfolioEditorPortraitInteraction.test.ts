@@ -5,6 +5,9 @@ import { createElement, type ButtonHTMLAttributes, type InputHTMLAttributes, typ
 import { defaultPortfolioContent } from "../shared/portfolioContent";
 
 const mutateAsync = vi.hoisted(() => vi.fn());
+const certificateMutateAsync = vi.hoisted(() => vi.fn());
+const resumeMutateAsync = vi.hoisted(() => vi.fn());
+const attachmentMutateAsync = vi.hoisted(() => vi.fn());
 
 vi.mock("@/_core/hooks/useAuth", () => ({
   useAuth: () => ({ user: { id: 1, name: "مختار" }, loading: false }),
@@ -38,6 +41,9 @@ vi.mock("@/lib/trpc", () => ({
       canEdit: { useQuery: () => ({ data: { canEdit: true }, isLoading: false }) },
       update: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       uploadPortrait: { useMutation: () => ({ mutateAsync, isPending: false }) },
+      uploadCertificate: { useMutation: () => ({ mutateAsync: certificateMutateAsync, isPending: false }) },
+      uploadResume: { useMutation: () => ({ mutateAsync: resumeMutateAsync, isPending: false }) },
+      uploadAttachment: { useMutation: () => ({ mutateAsync: attachmentMutateAsync, isPending: false }) },
     },
   },
 }));
@@ -47,6 +53,9 @@ import PortfolioEditor from "../client/src/pages/PortfolioEditor";
 afterEach(() => {
   cleanup();
   mutateAsync.mockReset();
+  certificateMutateAsync.mockReset();
+  resumeMutateAsync.mockReset();
+  attachmentMutateAsync.mockReset();
 });
 
 describe("PortfolioEditor portrait draft interaction", () => {
@@ -68,5 +77,22 @@ describe("PortfolioEditor portrait draft interaction", () => {
 
     fireEvent.click(cancelButton);
     await waitFor(() => expect(preview.getAttribute("src")).toBe(originalUrl));
+  });
+
+  it("stages an uploaded certificate and a custom text field before the owner saves all changes", async () => {
+    certificateMutateAsync.mockResolvedValue({ url: "/manus-storage/portfolio/certificates/cloud.pdf", contentType: "application/pdf" });
+    render(createElement(PortfolioEditor));
+
+    fireEvent.change(screen.getByLabelText("عنوان الشهادة"), { target: { value: "AWS Cloud Practitioner" } });
+    const certificateInput = document.getElementById("certificate-upload") as HTMLInputElement;
+    fireEvent.change(certificateInput, { target: { files: [new File(["certificate"], "cloud.pdf", { type: "application/pdf" })] } });
+    await waitFor(() => expect(screen.getByText("AWS Cloud Practitioner")).toBeTruthy());
+
+    fireEvent.change(screen.getByLabelText("تسمية الحقل"), { target: { value: "موقع شخصي" } });
+    fireEvent.change(screen.getByLabelText("القيمة النصية"), { target: { value: "مهتم بتطوير حلول رقمية عملية" } });
+    fireEvent.click(screen.getByRole("button", { name: "إضافة الحقل" }));
+
+    await waitFor(() => expect(screen.getByText("موقع شخصي")).toBeTruthy());
+    expect(certificateMutateAsync).toHaveBeenCalledWith(expect.objectContaining({ contentType: "application/pdf" }));
   });
 });
