@@ -50,6 +50,10 @@ function renderLines(value: string) {
   return value.split("\n").map((line, index, lines) => <span key={`${line}-${index}`}>{line}{index < lines.length - 1 && <br />}</span>);
 }
 
+function localizedText(value: string, translations: { ar: string; en: string } | undefined, language: "ar" | "en") {
+  return translations?.[language]?.trim() || value;
+}
+
 function CustomFields({ fields, language, className = "" }: { fields: PortfolioCustomField[]; language: "ar" | "en"; className?: string }) {
   if (!fields.length) return null;
   const title = language === "ar" ? "تفاصيل إضافية" : "Additional details";
@@ -59,10 +63,14 @@ function CustomFields({ fields, language, className = "" }: { fields: PortfolioC
   return <aside className={`portfolio-custom-fields ${className}`} aria-label={title}>
     <p className="custom-fields-title"><i />{title}</p>
     <div className="custom-fields-grid">
-      {fields.map(field => <div className="custom-field-item" key={field.id}>
-        <small>{field.label}</small>
-        {field.type === "text" ? <p>{field.value}</p> : <a href={field.value} target="_blank" rel="noreferrer" download={field.type === "file" ? true : undefined}><span>{field.type === "file" ? <FileText size={15} /> : <ArrowUpLeft size={15} />}{field.type === "file" ? download : open}</span><ArrowUpLeft size={14} aria-hidden="true" /></a>}
-      </div>)}
+      {fields.map(field => {
+        const label = localizedText(field.label, field.labelTranslations, language);
+        const value = field.type === "text" ? localizedText(field.value, field.valueTranslations, language) : field.value;
+        return <div className="custom-field-item" key={field.id}>
+          <small>{label}</small>
+          {field.type === "text" ? <p>{value}</p> : <a href={value} target="_blank" rel="noreferrer" download={field.type === "file" ? true : undefined}><span>{field.type === "file" ? <FileText size={15} /> : <ArrowUpLeft size={15} />}{field.type === "file" ? download : open}</span><ArrowUpLeft size={14} aria-hidden="true" /></a>}
+        </div>;
+      })}
     </div>
   </aside>;
 }
@@ -367,11 +375,15 @@ export default function Home() {
           {portfolio.certificates.length > 0 && <div className="certificate-area">
             <div className="certificate-area-head"><p>{language === "ar" ? "الشهادات والوثائق" : "Certificates & documents"}</p><FileText size={19} /></div>
             <div className="certificate-grid">
-              {portfolio.certificates.map((certificate, index) => <article className="certificate-card" key={certificate.id}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <div><h3>{certificate.title}</h3>{(certificate.issuedBy || certificate.year) && <p>{[certificate.issuedBy, certificate.year].filter(Boolean).join(" · ")}</p>}</div>
-                <a href={certificate.fileUrl} target="_blank" rel="noreferrer" download>{language === "ar" ? "عرض / تنزيل" : "Open / Download"}<ArrowUpLeft size={15} /></a>
-              </article>)}
+              {portfolio.certificates.map((certificate, index) => {
+                const title = localizedText(certificate.title, certificate.titleTranslations, language);
+                const issuedBy = certificate.issuedBy ? localizedText(certificate.issuedBy, certificate.issuedByTranslations, language) : undefined;
+                return <article className="certificate-card" key={certificate.id}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <div><h3>{title}</h3>{(issuedBy || certificate.year) && <p>{[issuedBy, certificate.year].filter(Boolean).join(" · ")}</p>}</div>
+                  <a href={certificate.fileUrl} target="_blank" rel="noreferrer" download>{language === "ar" ? "عرض / تنزيل" : "Open / Download"}<ArrowUpLeft size={15} /></a>
+                </article>;
+              })}
             </div>
           </div>}
           <CustomFields fields={fieldsFor("education")} language={language} className="section-custom-fields" />

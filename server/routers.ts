@@ -26,7 +26,20 @@ export const appRouter = router({
     }),
   }),
   portfolio: router({
-    get: publicProcedure.query(async () => (await getPortfolioContent()) ?? null),
+    get: publicProcedure.query(async () => {
+      const content = await getPortfolioContent();
+      if (!content) return null;
+
+      // الوثائق والحقول التي أُضيفت قبل دعم اللغتين تُعالج مرة واحدة تلقائياً.
+      // لا نسمح لفشل خدمة الترجمة بتعطيل عرض البورتفوليو للزوار.
+      try {
+        const localizedContent = await localizePortfolioContent(content);
+        if (JSON.stringify(localizedContent) !== JSON.stringify(content)) await savePortfolioContent(localizedContent);
+        return localizedContent;
+      } catch {
+        return content;
+      }
+    }),
     canEdit: protectedProcedure.query(({ ctx }) => ({
       canEdit: canManagePortfolio({ userOpenId: ctx.user.openId, userRole: ctx.user.role, ownerOpenId: ENV.ownerOpenId }),
     })),

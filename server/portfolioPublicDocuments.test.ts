@@ -4,6 +4,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { defaultPortfolioContent } from "../shared/portfolioContent";
 
+let activeLanguage: "ar" | "en" = "en";
+
 const savedContent = {
   ...defaultPortfolioContent,
   resume: {
@@ -13,23 +15,28 @@ const savedContent = {
   },
   certificates: [{
     id: "cloud-certificate",
-    title: "Cloud Foundations Certificate",
-    issuedBy: "AWS Academy",
+    title: "شهادة أساسيات السحابة",
+    titleTranslations: { ar: "شهادة أساسيات السحابة", en: "Cloud Foundations Certificate" },
+    issuedBy: "أكاديمية AWS",
+    issuedByTranslations: { ar: "أكاديمية AWS", en: "AWS Academy" },
     year: "2026",
     fileUrl: "/manus-storage/portfolio/certificates/cloud-foundations.pdf",
   }],
   customFields: [{
     id: "hero-link",
-    label: "Project brief",
+    label: "ملخص المشروع",
+    labelTranslations: { ar: "ملخص المشروع", en: "Project brief" },
     type: "link" as const,
     value: "https://example.com/brief",
     section: "hero" as const,
     position: 0,
   }, {
     id: "contact-note",
-    label: "Availability",
+    label: "التوفر",
+    labelTranslations: { ar: "التوفر", en: "Availability" },
     type: "text" as const,
-    value: "Available for technical consulting.",
+    value: "متاح للاستشارات التقنية.",
+    valueTranslations: { ar: "متاح للاستشارات التقنية.", en: "Available for technical consulting." },
     section: "contact" as const,
     position: 0,
   }],
@@ -40,7 +47,7 @@ vi.mock("@/lib/trpc", () => ({
 }));
 
 vi.mock("@/contexts/LanguageContext", () => ({
-  useLanguage: () => ({ language: "en", toggleLanguage: vi.fn() }),
+  useLanguage: () => ({ language: activeLanguage, toggleLanguage: vi.fn() }),
 }));
 
 vi.mock("@/contexts/ThemeContext", () => ({
@@ -49,7 +56,10 @@ vi.mock("@/contexts/ThemeContext", () => ({
 
 import Home from "../client/src/pages/Home";
 
-afterEach(cleanup);
+afterEach(() => {
+  activeLanguage = "en";
+  cleanup();
+});
 
 describe("public portfolio documents", () => {
   it("shows the owner-managed résumé, certificates, and custom fields to visitors", () => {
@@ -62,5 +72,16 @@ describe("public portfolio documents", () => {
     expect(screen.getByText("Project brief")).toBeTruthy();
     expect(screen.getByText("Availability")).toBeTruthy();
     expect(screen.getByText("Available for technical consulting.")).toBeTruthy();
+  });
+
+  it("uses the Arabic document and custom-field text when Arabic is selected", () => {
+    activeLanguage = "ar";
+    render(createElement(Home));
+
+    expect(screen.getByText("شهادة أساسيات السحابة")).toBeTruthy();
+    expect(screen.getByText("أكاديمية AWS · 2026")).toBeTruthy();
+    expect(screen.getByText("ملخص المشروع")).toBeTruthy();
+    expect(screen.getByText("التوفر")).toBeTruthy();
+    expect(screen.getByText("متاح للاستشارات التقنية.")).toBeTruthy();
   });
 });
