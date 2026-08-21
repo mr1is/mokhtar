@@ -1,11 +1,11 @@
 {
-  "id": "/mokhtar-m-app-v4",
+  "id": "/mokhtar-m-app-v5",
   "name": "بورتفوليو مختار البرتاني",
   "short_name": "مختار البرتاني",
   "description": "البورتفوليو الشخصي لمختار البرتاني، مهندس برمجيات ومطور مواقع وتطبيقات.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/?source=pwa&brand=m-v4",
+  "start_url": "/?source=pwa&brand=m-v5&translation=1",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

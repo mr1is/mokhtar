@@ -14,8 +14,8 @@ describe("site icon metadata", () => {
   });
 
   it("links a fresh M-brand manifest with an ivory launch background", () => {
-    expect(indexHtml).toContain('rel="manifest" href="/site.webmanifest?v=4"');
-    expect(manifest.id).toBe("/mokhtar-m-app-v4");
+    expect(indexHtml).toContain('rel="manifest" href="/site.webmanifest?v=5"');
+    expect(manifest.id).toBe("/mokhtar-m-app-v5");
     expect(manifest.background_color).toBe("#f7f2e9");
     expect(manifest.theme_color).toBe("#17324A");
     expect(manifest.icons).toEqual(
