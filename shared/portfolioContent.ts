@@ -56,7 +56,7 @@ export const defaultPortfolioContent: PortfolioContent = {
     heroTitle: "أصمّم أنظمة\nتعمل بوضوح.",
     heroDescription: "مختار عبدالله أحمد البرتاني — مهندس برمجيات أعمل على تطوير البرمجيات وتصميم قواعد البيانات، وأدير حالياً التقنية والدعم الفني في مركز EMC؛ لأقدّم حلولاً رقمية فعّالة تدعم تطور الأعمال والمشاريع.",
     city: "صنعاء، اليمن",
-    portraitUrl: "/manus-storage/mokhtar-portrait_78f6c80c.jpg",
+    portraitUrl: "/assets/portfolio/mokhtar-portrait_78f6c80c.jpg",
   },
   about: {
     kicker: "أفكر من منظور النظام، وأعمل بعين المصمم.",
@@ -88,7 +88,33 @@ export const defaultPortfolioContent: PortfolioContent = {
     gmail: "mekhoo73@gmail.com",
     phone: "+967 774 044 182",
   },
-  certificates: [],
-  resume: null,
+  certificates: [
+    {
+      id: "5c43c4c0-068b-49e3-b647-092378311183",
+      title: "شهادة دورة: الإنترنت المظلم",
+      titleTranslations: { ar: "شهادة دورة: الإنترنت المظلم", en: "Dark Web Course Certificate" },
+      fileUrl: "/assets/portfolio/certificates/dark-web-course_e0ed5644.jpg",
+      issuedBy: "العطاء الرقمية",
+      issuedByTranslations: { ar: "العطاء الرقمية", en: "Digital Giving Initiative" },
+      contentType: "image/jpeg",
+    },
+    {
+      id: "b75310ac-3248-4b9b-98e2-52b5b6495010",
+      title: "شهادة دورة: مهارات التصميم التعليمي",
+      titleTranslations: {
+        ar: "شهادة دورة: مهارات التصميم التعليمي",
+        en: "Instructional Design Skills Course Certificate",
+      },
+      fileUrl: "/assets/portfolio/certificates/instructional-design_3933b681.jpg",
+      issuedBy: "العطاء الرقمية",
+      issuedByTranslations: { ar: "العطاء الرقمية", en: "Digital Giving Initiative" },
+      contentType: "image/jpeg",
+    },
+  ],
+  resume: {
+    fileUrl: "/assets/portfolio/resume/Moktar_CV1.pdf",
+    fileName: "Moktar_CV1.pdf",
+    updatedAt: "2026-12-01T13:36:18.506Z",
+  },
   customFields: [],
 };

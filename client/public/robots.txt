@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mokhtar-albartani.vercel.app/sitemap.xml

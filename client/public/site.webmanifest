@@ -13,19 +13,19 @@
   "theme_color": "#17324A",
   "icons": [
     {
-      "src": "/manus-storage/mokhtar-m-pwa-192_77fa2378.png",
+      "src": "/assets/portfolio/mokhtar-m-pwa-192_77fa2378.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/manus-storage/mokhtar-m-pwa-512_e044a296.png",
+      "src": "/assets/portfolio/mokhtar-m-pwa-512_e044a296.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/manus-storage/mokhtar-m-pwa-maskable-512_2899e527.png",
+      "src": "/assets/portfolio/mokhtar-m-pwa-maskable-512_2899e527.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
