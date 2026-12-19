@@ -6,33 +6,36 @@
 <title>سوي موقعك الشخصي من جوالك — الخطوات بالتفصيل | مختار البرتاني</title>
 <meta name="description" content="خطوات عملية بالترتيب: كيف تسوي موقعك الشخصي من جوالك، بدون ما تكتب ولا سطر كود — Manus يبني، GitHub يحفظ، Vercel ينشر.">
 <meta name="theme-color" content="#0C1626">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
 <style>
 :root{--ink:#152438;--muted:#5d6d82;--paper:#F7F9FC;--card:#fff;--line:#e6ecf4;--blue:#2691C2;--orange:#EC943C;--navy:#0C1626}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.95;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Thmanyah Sans','Thmanyah Serif Text','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.95;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num,.kicker{font-family:'Thmanyah Serif Display','Thmanyah Sans','Segoe UI',serif}
 .hero{background:radial-gradient(120% 120% at 80% 0%,#1B3A5C 0%,#0C1626 60%);color:#fff;padding:56px 20px 84px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;inset:auto -20% -60% -20%;height:180px;background:var(--paper);border-radius:50% 50% 0 0}
 .wrap{max-width:780px;margin:0 auto;position:relative;z-index:1}
 .kicker{display:inline-block;border:1px solid rgba(255,255,255,.28);color:#fff;padding:6px 14px;border-radius:999px;font-size:13px;letter-spacing:.4px;margin-bottom:18px}
-.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.35;margin:0 0 14px;font-weight:800}
-.hero p{color:#c9d6e6;font-size:17px;margin:0;max-width:34ch}
+.hero h1{font-size:clamp(30px,8vw,46px);line-height:1.3;margin:0 0 14px;font-weight:900}
+.hero p{font-family:'Thmanyah Sans',Tahoma,sans-serif;color:#c9d6e6;font-size:17px;margin:0;max-width:34ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13px;padding:7px 13px;border-radius:999px}
+.chip{font-family:'Thmanyah Sans',Tahoma,sans-serif;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13px;padding:7px 13px;border-radius:999px}
 .main{max-width:780px;margin:-52px auto 0;padding:0 18px 72px;position:relative;z-index:2}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(18,38,63,.06);margin-bottom:18px}
-h2{font-size:21px;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+h2{font-size:22px;margin:34px 0 14px;display:flex;align-items:center;gap:10px;font-weight:700}
 h2:before{content:"";width:5px;height:22px;border-radius:3px;background:var(--orange)}
 .need{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .need li{display:flex;gap:10px;align-items:flex-start;font-size:16px}
 .need li span{flex:0 0 22px;height:22px;border-radius:50%;background:#eaf6fb;color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:4px}
 .tool{display:flex;gap:14px;align-items:flex-start}
-.num{flex:0 0 46px;height:46px;border-radius:14px;background:linear-gradient(160deg,#1B3A5C,#0C1626);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
-.tool h3{margin:0 0 4px;font-size:18px}
+.num{flex:0 0 46px;height:46px;border-radius:14px;background:linear-gradient(160deg,#1B3A5C,#0C1626);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.tool h3{margin:0 0 4px;font-size:19px;font-weight:700}
 .tool p{margin:0;color:var(--muted);font-size:15px}
 .steps{counter-reset:s;display:grid;gap:12px}
 .step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.step:before{counter-increment:s;content:counter(s);flex:0 0 32px;height:32px;border-radius:10px;background:#fdf1e2;color:#b9691a;display:grid;place-items:center;font-weight:800;font-size:14px}
+.step:before{counter-increment:s;content:counter(s);flex:0 0 32px;height:32px;border-radius:10px;background:#fdf1e2;color:#b9691a;display:grid;place-items:center;font-weight:700;font-size:14px}
 .step div{font-size:16px}
 .tip{background:#fff8ee;border:1px solid #f5dcb7;border-radius:14px;padding:14px 18px;color:#7a5a24;font-size:15px;margin-top:14px}
 details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 18px;margin-bottom:10px}
@@ -40,9 +43,9 @@ details summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}
 details summary::-webkit-details-marker{display:none}
 details p{margin:0 0 16px;color:var(--muted);font-size:15px}
 .cta{background:linear-gradient(160deg,#12314f,#0C1626);color:#fff;border-radius:20px;padding:26px;text-align:center;margin-top:26px}
-.cta h3{margin:0 0 8px;font-size:19px}
+.cta h3{margin:0 0 8px;font-size:20px}
 .cta p{margin:0 0 16px;color:#c9d6e6;font-size:15px}
-.cta a{display:inline-block;background:var(--orange);color:#1a1205;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px;font-size:15px}
+.cta a{font-family:'Thmanyah Sans',Tahoma,sans-serif;display:inline-block;background:var(--orange);color:#1a1205;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:15px}
 footer{max-width:780px;margin:0 auto;padding:22px 18px 44px;color:var(--muted);font-size:14px;text-align:center}
 footer a{color:var(--blue);text-decoration:none}
 </style>
@@ -82,7 +85,7 @@ footer a{color:var(--blue);text-decoration:none}
 <div class="step"><div>افتح vercel.com وسجّل بحساب GitHub، ثم استورد المستودع وانشره — يطلع لك الرابط المجاني.</div></div>
 <div class="step"><div>انسخ الرابط وشاركه، وحطه في حساباتك (إنستقرام ولينكدإن).</div></div>
 </div>
-<p class="tip">ملاحظة: واجهات الأدوات تتغير أحياناً، فإ ذا اختلف اسم الزر ابحث عن المعنى نفسه (Import, Deploy, Repository).</p>
+<p class="tip">ملاحظة: واجهات الأدوات تتغير أحياناً، فإذا اختلف اسم الزر ابحث عن المعنى نفسه (Import, Deploy, Repository).</p>
 
 <h2>أسئلة شائعة</h2>
 <details><summary>هل أحتاج خبرة برمجة؟</summary><p>لا — تطلب وتعدّل بالكلام بس.</p></details>
