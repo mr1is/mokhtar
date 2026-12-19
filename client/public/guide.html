@@ -5,70 +5,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سوي موقعك الشخصي من جوالك — الخطوات بالتفصيل | مختار البرتاني</title>
 <meta name="description" content="خطوات عملية بالترتيب: كيف تسوي موقعك الشخصي من جوالك، بدون ما تكتب ولا سطر كود — Manus يبني، GitHub يحفظ، Vercel ينشر.">
+<meta name="theme-color" content="#0C1626">
 <style>
-:root{--bg:#F6F8FB;--ink:#22334A;--muted:#5b6b80;--blue:#2691C2;--orange:#EC943C;--card:#fff;--line:#e3e9f1}
+:root{--ink:#152438;--muted:#5d6d82;--paper:#F7F9FC;--card:#fff;--line:#e6ecf4;--blue:#2691C2;--orange:#EC943C;--navy:#0C1626}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.9}
-.wrap{max-width:820px;margin:0 auto;padding:28px 20px 60px}
-header{padding:34px 0 18px;border-bottom:1px solid var(--line);margin-bottom:26px}
-h1{font-size:32px;margin:0 0 10px;line-height:1.4}
-.lead{color:var(--muted);font-size:18px;margin:0}
-h2{font-size:22px;margin:34px 0 12px;padding-right:12px;border-right:4px solid var(--orange)}
-p{margin:10px 0}
-ul{margin:10px 0;padding-right:22px}li{margin:8px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:12px 0}
-.card h3{margin:0 0 8px;font-size:19px;color:var(--blue)}
-.card ul{margin:6px 0 0}
-.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
-.step b{display:inline-block;background:var(--ink);color:#fff;border-radius:50%;width:28px;height:28px;line-height:28px;text-align:center;margin-left:8px;font-size:14px}
-.note{color:var(--muted);font-size:15px;background:#fff8ee;border:1px solid #f5dcb7;border-radius:12px;padding:12px 16px}
-footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
-a{color:var(--blue)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.95;-webkit-font-smoothing:antialiased}
+.hero{background:radial-gradient(120% 120% at 80% 0%,#1B3A5C 0%,#0C1626 60%);color:#fff;padding:56px 20px 84px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto -20% -60% -20%;height:180px;background:var(--paper);border-radius:50% 50% 0 0}
+.wrap{max-width:780px;margin:0 auto;position:relative;z-index:1}
+.kicker{display:inline-block;border:1px solid rgba(255,255,255,.28);color:#fff;padding:6px 14px;border-radius:999px;font-size:13px;letter-spacing:.4px;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.35;margin:0 0 14px;font-weight:800}
+.hero p{color:#c9d6e6;font-size:17px;margin:0;max-width:34ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13px;padding:7px 13px;border-radius:999px}
+.main{max-width:780px;margin:-52px auto 0;padding:0 18px 72px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(18,38,63,.06);margin-bottom:18px}
+h2{font-size:21px;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+h2:before{content:"";width:5px;height:22px;border-radius:3px;background:var(--orange)}
+.need{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.need li{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.need li span{flex:0 0 22px;height:22px;border-radius:50%;background:#eaf6fb;color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:4px}
+.tool{display:flex;gap:14px;align-items:flex-start}
+.num{flex:0 0 46px;height:46px;border-radius:14px;background:linear-gradient(160deg,#1B3A5C,#0C1626);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+.tool h3{margin:0 0 4px;font-size:18px}
+.tool p{margin:0;color:var(--muted);font-size:15px}
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.step:before{counter-increment:s;content:counter(s);flex:0 0 32px;height:32px;border-radius:10px;background:#fdf1e2;color:#b9691a;display:grid;place-items:center;font-weight:800;font-size:14px}
+.step div{font-size:16px}
+.tip{background:#fff8ee;border:1px solid #f5dcb7;border-radius:14px;padding:14px 18px;color:#7a5a24;font-size:15px;margin-top:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 18px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details p{margin:0 0 16px;color:var(--muted);font-size:15px}
+.cta{background:linear-gradient(160deg,#12314f,#0C1626);color:#fff;border-radius:20px;padding:26px;text-align:center;margin-top:26px}
+.cta h3{margin:0 0 8px;font-size:19px}
+.cta p{margin:0 0 16px;color:#c9d6e6;font-size:15px}
+.cta a{display:inline-block;background:var(--orange);color:#1a1205;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px;font-size:15px}
+footer{max-width:780px;margin:0 auto;padding:22px 18px 44px;color:var(--muted);font-size:14px;text-align:center}
+footer a{color:var(--blue);text-decoration:none}
 </style>
 </head>
 <body>
+<header class="hero">
 <div class="wrap">
-<header>
-<h1>سوي موقعك الشخصي من جوالك — الخطوات بالتفصيل</h1>
-<p class="lead">بدون ما تكتب ولا سطر كود، وبأدوات مجانية: Manus يبني، GitHub يحفظ، Vercel ينشر.</p>
+<span class="kicker">سلسلة من الجوال</span>
+<h1>سوي موقعك الشخصي كامل<br>من جوالك</h1>
+<p>بدون لابتوب وبدون ما تكتب ولا سطر كود — بثلاث أدوات مجانية.</p>
+<div class="chips"><span class="chip">Manus يبني</span><span class="chip">GitHub يحفظ</span><span class="chip">Vercel ينشر</span></div>
+</div>
 </header>
+<main class="main">
 
-<h2>شنو تحتاج قبل ما تبدأ</h2>
 <div class="card">
-<ul>
-<li>جوال متصل بالإنترنت</li>
-<li>بريد Gmail واحد (عادي يكفي)</li>
-<li>3 حسابات مجانية: Manus و GitHub و Vercel</li>
-<li>وقت: من 15 إلى 30 دقيقة تقريباً</li>
+<h2 style="margin-top:6px">شنو تحتاج قبل ما تبدأ</h2>
+<ul class="need">
+<li><span>✓</span>جوال متصل بالإنترنت</li>
+<li><span>✓</span>بريد Gmail واحد (عادي يكفي)</li>
+<li><span>✓</span>ثلاث حسابات مجانية: Manus و GitHub و Vercel</li>
+<li><span>✓</span>وقت: من 15 إلى 30 دقيقة تقريباً</li>
 </ul>
 </div>
-<p>ما يحتاج خبرة برمجة ولا لابتوب ولا شراء اشتراك.</p>
 
-<h2>الأدوات بالترتيب وسر كل واحدة</h2>
-<div class="card"><h3>1) Manus — يبني الموقع</h3><ul><li>مهمته: تبني فكرتك — تكتب له طلبك بالكلام ويجيب لك الموقع</li><li>الحساب: مجاني، بتسجيل الدخول بحساب Google</li></ul></div>
-<div class="card"><h3>2) GitHub — يحفظ الملفات</h3><ul><li>يحفظ ملفات موقعك — شغلك ومصادره</li><li>الحساب: مجاني</li><li>يرتبط مع مانوس</li></ul></div>
-<div class="card"><h3>3) Vercel — ينشره برابط مجاني</h3><ul><li>ينشر موقعك على الإنترنت ويعطيك رابطاً مجانياً تشاركه مع أي أحد</li><li>الحساب: مجاني — تسجّل بحساب GitHub</li></ul></div>
+<h2>الأدوات بالترتيب</h2>
+<div class="card"><div class="tool"><div class="num">١</div><div><h3>Manus — يبني الموقع</h3><p>مهمته: تبني فكرتك — تكتب له طلبك بالكلام ويجيب لك الموقع. الحساب مجاني بتسجيل الدخول بحساب Google.</p></div></div></div>
+<div class="card"><div class="tool"><div class="num">٢</div><div><h3>GitHub — يحفظ الملفات</h3><p>يحفظ ملفات موقعك وشغلك ومصادره، ويرتبط مع مانوس. الحساب مجاني.</p></div></div></div>
+<div class="card"><div class="tool"><div class="num">٣</div><div><h3>Vercel — ينشره برابط مجاني</h3><p>ينشر موقعك على الإنترنت ويعطيك رابطاً مجانياً تشاركه مع أي أحد. تسجّل بحساب GitHub.</p></div></div></div>
 
 <h2>الخطوات بالترتيب</h2>
-<div class="step"><b>1</b>افتح manus.im من متصفح جوالك، واضغط «Continue with Google»، واختر إيميلك.</div>
-<div class="step"><b>2</b>اكتب له طلبك بالعامية، مثال: «سوي لي موقع شخصي بالعربي والإنجليزي: من أنا، خبراتي، مشاريعي، وطرق التواصل» — كل ما وضحت أكثر كانت النتيجة أحسن.</div>
-<div class="step"><b>3</b>انتظره وهو يبني الموقع، راجع المعاينة، واطلب أي تعديل (ألوان، صور، أقسام).</div>
-<div class="step"><b>4</b>اطلب منه يُنشئ مستودع GitHub أو يربطه بحسابك — وهنا تُحفظ ملفات الموقع.</div>
-<div class="step"><b>5</b>افتح vercel.com وسجّل بحساب GitHub، ثم استورد المستودع وانشره — يطلع لك الرابط المجاني.</div>
-<div class="step"><b>6</b>انسخ الرابط وشاركه — وحطه في حساباتك (إنستقرام ولينكدإن).</div>
-<p class="note">ملاحظة: واجهات الأدوات تتغير أحياناً، فإذا اختلف اسم الزر ابحث عن المعنى نفسه (Import, Deploy, Repository).</p>
+<div class="steps">
+<div class="step"><div>افتح manus.im من متصفح جوالك، واضغط «Continue with Google»، واختر إيميلك.</div></div>
+<div class="step"><div>اكتب له طلبك بالعامية، مثال: «سوي لي موقع شخصي بالعربي والإنجليزي: من أنا، خبراتي، مشاريعي، وطرق التواصل» — كل ما وضحت أكثر كانت النتيجة أحسن.</div></div>
+<div class="step"><div>انتظره يبني الموقع، راجع المعاينة، واطلب أي تعديل (ألوان، صور، أقسام).</div></div>
+<div class="step"><div>اطلب منه يُنشئ مستودع GitHub أو يربطه بحسابك — وهنا تُحفظ ملفات الموقع.</div></div>
+<div class="step"><div>افتح vercel.com وسجّل بحساب GitHub، ثم استورد المستودع وانشره — يطلع لك الرابط المجاني.</div></div>
+<div class="step"><div>انسخ الرابط وشاركه، وحطه في حساباتك (إنستقرام ولينكدإن).</div></div>
+</div>
+<p class="tip">ملاحظة: واجهات الأدوات تتغير أحياناً، فإ ذا اختلف اسم الزر ابحث عن المعنى نفسه (Import, Deploy, Repository).</p>
 
 <h2>أسئلة شائعة</h2>
-<div class="card"><ul>
-<li>هل أحتاج خبرة برمجة؟ لا — تطلب وتعدّل بالكلام بس.</li>
-<li>هل يحتاج لابتوب؟ لا.</li>
-<li>كم التكلفة؟ الحسابات الثلاثة مجانية والرابط مجاني.</li>
-<li>وش أكثر شي يفشل؟ الطلب العام؛ حدد محتوى الموقع بالتفصيل.</li>
-</ul></div>
+<details><summary>هل أحتاج خبرة برمجة؟</summary><p>لا — تطلب وتعدّل بالكلام بس.</p></details>
+<details><summary>هل يحتاج لابتوب؟</summary><p>لا، كل الخطوات تمشي من الجوال.</p></details>
+<details><summary>كم التكلفة؟</summary><p>الحسابات الثلاثة مجانية والرابط مجاني.</p></details>
+<details><summary>وش أكثر شي يفشل؟</summary><p>الطلب العام — حدد محتوى الموقع بالتفصيل.</p></details>
 
-<footer>
-<p>من سلسلة «من الجوال» — <a href="/">مختار البرتاني</a> · <a href="https://www.instagram.com/mr1is" rel="noopener">@mr1is</a></p>
-</footer>
+<div class="cta">
+<h3>تبي تشوف النتيجة على الطبيعة؟</h3>
+<p>هذا الموقع نفسه اللي سوّيته بهذي الطريقة.</p>
+<a href="/">شوف موقعي</a>
 </div>
+</main>
+<footer>
+من سلسلة «من الجوال» — <a href="/">مختار البرتاني</a> · <a href="https://www.instagram.com/mr1is" rel="noopener">@mr1is</a>
+</footer>
 </body>
 </html>
