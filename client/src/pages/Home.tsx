@@ -258,7 +258,6 @@ export default function Home() {
                   </div>
                   <div className="selected-project-links">
                     {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">{language === "ar" ? "الموقع الحي" : "Live site"}<ArrowUpLeft size={15} aria-hidden="true" /></a>}
-                    {project.codeUrl && <a href={project.codeUrl} target="_blank" rel="noreferrer"><Github size={15} aria-hidden="true" />{language === "ar" ? "الكود" : "Code"}</a>}
                     {project.privateRepo && <span className="private-repo-badge">{language === "ar" ? "مستودع خاص" : "Private repository"}</span>}
                   </div>
                 </article>
