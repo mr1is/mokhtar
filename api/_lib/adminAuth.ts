@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, createPublicKey, timingSafeEqual, verify as cryptoVerify } from "node:crypto";
 
 export const ADMIN_COOKIE = "mokhtar_admin_session";
 
@@ -6,14 +6,92 @@ export function allowedEmail(): string {
   return (process.env.ALLOWED_ADMIN_EMAIL || "").trim().toLowerCase();
 }
 
+export function googleClientId(): string {
+  return (process.env.GOOGLE_CLIENT_ID || "").trim();
+}
+
 export function authConfigured(): boolean {
   return Boolean(
     allowedEmail() &&
       process.env.ADMIN_AUTH_SECRET &&
-      process.env.RESEND_API_KEY &&
-      process.env.ADMIN_EMAIL_FROM &&
+      googleClientId() &&
       process.env.GITHUB_ADMIN_TOKEN,
   );
+}
+
+type GoogleJwk = { kid?: string; kty?: string; alg?: string; n?: string; e?: string };
+let googleJwksCache: { expiresAt: number; keys: GoogleJwk[] } | null = null;
+
+async function googleJwks(): Promise<GoogleJwk[]> {
+  if (googleJwksCache && googleJwksCache.expiresAt > Date.now()) return googleJwksCache.keys;
+  const response = await fetch("https://www.googleapis.com/oauth2/v3/certs", {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) throw new Error("تعذّر التحقق من Google الآن. حاول مجدداً.");
+  const data: any = await response.json().catch(() => null);
+  const keys = Array.isArray(data?.keys) ? data.keys : [];
+  if (!keys.length) throw new Error("تعذّر التحقق من Google الآن. حاول مجدداً.");
+  const maxAge = Number(/max-age=(\d+)/.exec(response.headers.get("cache-control") || "")?.[1] || 3600);
+  googleJwksCache = { keys, expiresAt: Date.now() + Math.min(Math.max(maxAge, 60), 86400) * 1000 };
+  return keys;
+}
+
+function decodeJwtPart(part: string): any {
+  return JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+}
+
+/**
+ * يتحقق خادمياً من Google ID token: التوقيع عبر JWKS الرسمي،
+ * والمُصدِر والجمهور والانتهاء والبريد الموثّق، ثم قائمة بريد واحد فقط.
+ */
+export async function verifyGoogleIdToken(credential: unknown): Promise<string | null> {
+  if (typeof credential !== "string" || !credential || credential.length > 8192 || !authConfigured()) return null;
+  const parts = credential.split(".");
+  if (parts.length !== 3) return null;
+  let header: any;
+  let payload: any;
+  try {
+    header = decodeJwtPart(parts[0]);
+    payload = decodeJwtPart(parts[1]);
+  } catch {
+    return null;
+  }
+  if (header?.alg !== "RS256" || typeof header?.kid !== "string") return null;
+
+  const keys = await googleJwks();
+  const jwk = keys.find(key => key.kid === header.kid && key.kty === "RSA" && key.n && key.e);
+  if (!jwk) return null;
+  let signatureValid = false;
+  try {
+    const publicKey = createPublicKey({ key: jwk as any, format: "jwk" });
+    signatureValid = cryptoVerify(
+      "RSA-SHA256",
+      Buffer.from(`${parts[0]}.${parts[1]}`, "utf8"),
+      publicKey,
+      Buffer.from(parts[2], "base64url"),
+    );
+  } catch {
+    return null;
+  }
+  if (!signatureValid) return null;
+
+  const now = Math.floor(Date.now() / 1000);
+  const audiences = Array.isArray(payload?.aud) ? payload.aud : [payload?.aud];
+  const email = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
+  const emailVerified = payload?.email_verified === true || payload?.email_verified === "true";
+  if (
+    !["accounts.google.com", "https://accounts.google.com"].includes(payload?.iss) ||
+    !audiences.includes(googleClientId()) ||
+    typeof payload?.exp !== "number" ||
+    payload.exp <= now ||
+    (typeof payload?.iat === "number" && payload.iat > now + 300) ||
+    !emailVerified ||
+    !email ||
+    email !== allowedEmail()
+  ) {
+    return null;
+  }
+  return email;
 }
 
 function base64url(value: string): string {

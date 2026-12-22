@@ -1,17 +1,16 @@
 /**
  * API إدارة الموقع — يعمل على Vercel Functions فقط.
- * الدخول مقيد ببريد واحد (ALLOWED_ADMIN_EMAIL) عبر رابط سحري،
+ * الدخول مقيد ببريد واحد (ALLOWED_ADMIN_EMAIL) عبر Google Identity Services،
  * وكتابة GitHub تتم هنا خادمياً برمز لا يصل إلى المتصفح أبداً.
  */
 import {
-  allowedEmail,
   authConfigured,
   clearSessionCookie,
-  createSignedToken,
+  googleClientId,
   sameOrigin,
   sessionCookie,
   sessionEmail,
-  verifySignedToken,
+  verifyGoogleIdToken,
 } from "../_lib/adminAuth";
 
 const OWNER = "mr1is";
@@ -21,7 +20,6 @@ const DATA_PATH = "client/src/data/siteDocuments.json";
 const CV_REPO_PATH = "client/public/assets/portfolio/resume/Moktar_CV1.pdf";
 const CV_PUBLIC_URL = "/assets/portfolio/resume/Moktar_CV1.pdf";
 const MAX_FILE_BYTES = 3 * 1024 * 1024; // حد حمولة Vercel Functions عملياً
-const SITE_URL = process.env.ADMIN_SITE_URL || "https://mokhtar-albartani.vercel.app";
 
 type Overlay = {
   certificates: any[];
@@ -269,73 +267,38 @@ function planFromOperation(body: any): Plan {
   throw new Error("عملية غير معروفة.");
 }
 
-const magicLinkCooldown = new Map<string, number>();
-
-async function sendMagicLink(email: string): Promise<void> {
-  const now = Date.now();
-  if ((magicLinkCooldown.get(email) ?? 0) > now) return;
-  magicLinkCooldown.set(email, now + 60_000);
-  const token = createSignedToken({ email, purpose: "login" }, 15 * 60);
-  const link = `${SITE_URL}/api/admin/verify?token=${encodeURIComponent(token)}`;
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: process.env.ADMIN_EMAIL_FROM,
-      to: [email],
-      subject: "رابط دخول إدارة موقع مختار البرتاني",
-      text: `افتح الرابط التالي خلال 15 دقيقة للدخول إلى إدارة موقعك:\n${link}\n\nإذا لم تطلب هذا الرابط فتجاهل الرسالة.`,
-      html: `<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.9"><p>افتح الرابط التالي خلال 15 دقيقة للدخول إلى إدارة موقعك:</p><p><a href="${link}">الدخول إلى الإدارة</a></p><p>إذا لم تطلب هذا الرابط فتجاهل الرسالة.</p></div>`,
-    }),
-  });
-  if (!response.ok) throw new Error("تعذّر إرسال رسالة الدخول. تحقق من إعداد Resend ونطاق الإرسال.");
-}
-
 export default async function handler(req: any, res: any) {
   const action = String(req.query?.action || "");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
 
   try {
-    if (action === "verify" && req.method === "GET") {
-      const data = verifySignedToken(String(req.query?.token || ""));
-      const email = typeof data?.email === "string" ? data.email.toLowerCase() : "";
-      if (!authConfigured() || data?.purpose !== "login" || !email || email !== allowedEmail()) {
-        res.statusCode = 302;
-        res.setHeader("Location", "/manage?login=invalid");
-        return res.end();
-      }
-      res.statusCode = 302;
-      res.setHeader("Set-Cookie", sessionCookie(email));
-      res.setHeader("Location", "/manage?login=ok");
-      return res.end();
-    }
-
     if (action === "session" && req.method === "GET") {
       const email = sessionEmail(req);
-      return res.status(200).json({ configured: authConfigured(), authenticated: Boolean(email), email });
+      return res.status(200).json({
+        configured: authConfigured(),
+        authenticated: Boolean(email),
+        email,
+        googleClientId: googleClientId() || null,
+      });
     }
 
     if (!sameOrigin(req) || req.headers?.["x-admin-request"] !== "1") {
       return res.status(403).json({ error: "طلب غير مسموح." });
     }
 
-    if (action === "request-link" && req.method === "POST") {
+    if (action === "google-login" && req.method === "POST") {
       if (!authConfigured()) {
         return res.status(503).json({
-          error: "دخول الإدارة لم يُفعَّل بعد: يلزم ضبط البريد المسموح ومتغيرات الإرسال والكتابة في Vercel.",
+          error: "دخول Google لم يُفعَّل بعد: يلزم ضبط GOOGLE_CLIENT_ID والبريد المسموح وسر الجلسة ورمز كتابة GitHub في Vercel ثم إعادة النشر.",
         });
       }
-      const email = String(req.body?.email || "").trim().toLowerCase();
-      // رد عام دائماً حتى لا نكشف البريد المسموح؛ الإرسال للبريد المطابق فقط.
-      if (email && email === allowedEmail()) await sendMagicLink(email);
-      return res.status(200).json({
-        ok: true,
-        message: "إذا كان هذا هو البريد المسموح، ستصلك رسالة فيها رابط دخول صالح 15 دقيقة.",
-      });
+      const email = await verifyGoogleIdToken(req.body?.credential);
+      if (!email) {
+        return res.status(403).json({ error: "هذا حساب Google غير مسموح له بإدارة الموقع." });
+      }
+      res.setHeader("Set-Cookie", sessionCookie(email));
+      return res.status(200).json({ ok: true, email });
     }
 
     const email = sessionEmail(req);

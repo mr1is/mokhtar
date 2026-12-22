@@ -1,6 +1,6 @@
 /**
  * لوحة إدارة مقيدة ببريد صاحب الموقع فقط:
- * - الدخول برابط سحري يصل إلى البريد المسموح وحده (يتحقق الخادم).
+ * - الدخول عبر Google Identity Services، ويتحقق الخادم من التوقيع والبريد المسموح وحده.
  * - الرفع والحذف يمران عبر Vercel Function؛ رمز GitHub خادمي فقط
  *   ولا يصل إلى المتصفح، وكل تغيير commit ذرّي على main ثم نشر Vercel.
  */
@@ -123,10 +123,18 @@ const styles: Record<string, CSSProperties> = {
   badge: { display: "inline-block", background: "#f0e4cf", borderRadius: 999, padding: "2px 10px", fontSize: 12, fontWeight: 700, marginInlineStart: 8 },
 };
 
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
+
 export default function GitHubAdmin() {
-  const [email, setEmail] = useState("");
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [configured, setConfigured] = useState<boolean | null>(null);
+  const [googleClientId, setGoogleClientId] = useState<string | null>(null);
+  const googleButtonRef = useRef<HTMLDivElement | null>(null);
+  const googleInitializedFor = useRef<string | null>(null);
   const [busy, setBusy] = useState("");
   const [status, setStatus] = useState<Status>(null);
   const [overlay, setOverlay] = useState<SiteDocumentsOverlay>(() => normalizeOverlay(siteDocuments));
@@ -167,13 +175,8 @@ export default function GitHubAdmin() {
         const data = await adminApi("/api/admin/session");
         if (cancelled) return;
         setConfigured(Boolean(data.configured));
+        setGoogleClientId(typeof data.googleClientId === "string" ? data.googleClientId : null);
         setSessionEmail(data.authenticated ? data.email : null);
-        const login = new URLSearchParams(window.location.search).get("login");
-        if (login === "invalid") {
-          setStatus({ kind: "error", text: "رابط الدخول غير صالح أو منتهي. اطلب رابطاً جديداً ببريدك المسموح." });
-        } else if (login === "ok" && data.authenticated) {
-          setStatus({ kind: "success", text: "تم تسجيل الدخول ببريدك. يمكنك الآن الرفع والحفظ." });
-        }
         if (data.authenticated) await refreshOverlay();
       } catch (error) {
         if (!cancelled) setStatus({ kind: "error", text: arabicError(error) });
@@ -184,30 +187,88 @@ export default function GitHubAdmin() {
     };
   }, [refreshOverlay]);
 
-  const requestLink = async () => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setStatus({ kind: "error", text: "اكتب بريدك الإلكتروني الصحيح." });
-      return;
-    }
-    setBusy("connect");
-    setStatus(null);
-    try {
-      const data = await adminApi("/api/admin/request-link", {
-        method: "POST",
-        body: JSON.stringify({ email: email.trim() }),
+  const handleGoogleCredential = useCallback(
+    async (response: { credential?: string }) => {
+      if (!response?.credential) {
+        setStatus({ kind: "error", text: "لم يصل تأكيد Google. حاول مجدداً." });
+        return;
+      }
+      setBusy("connect");
+      setStatus(null);
+      try {
+        const data = await adminApi("/api/admin/google-login", {
+          method: "POST",
+          body: JSON.stringify({ credential: response.credential }),
+        });
+        setSessionEmail(data.email);
+        setStatus({ kind: "success", text: "تم تسجيل الدخول بحساب Google المسموح. يمكنك الآن الرفع والحفظ." });
+        await refreshOverlay();
+      } catch (error) {
+        setStatus({ kind: "error", text: arabicError(error) });
+      } finally {
+        setBusy("");
+      }
+    },
+    [refreshOverlay],
+  );
+
+  useEffect(() => {
+    if (sessionEmail || !configured || !googleClientId || !googleButtonRef.current) return;
+    let cancelled = false;
+    const renderButton = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleButtonRef.current) return;
+      if (googleInitializedFor.current !== googleClientId) {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+        });
+        googleInitializedFor.current = googleClientId;
+      }
+      googleButtonRef.current.replaceChildren();
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        type: "standard",
+        theme: "outline",
+        size: "large",
+        text: "signin_with",
+        shape: "rectangular",
+        logo_alignment: "left",
+        width: 320,
+        locale: "ar",
       });
-      setStatus({ kind: "success", text: data.message });
-    } catch (error) {
-      setStatus({ kind: "error", text: arabicError(error) });
-    } finally {
-      setBusy("");
+    };
+    if (window.google?.accounts?.id) {
+      renderButton();
+    } else {
+      const existing = document.querySelector<HTMLScriptElement>('script[src="https://accounts.google.com/gsi/client"]');
+      const script = existing ?? document.createElement("script");
+      script.addEventListener("load", renderButton, { once: true });
+      script.addEventListener(
+        "error",
+        () => {
+          if (!cancelled) setStatus({ kind: "error", text: "تعذّر تحميل تسجيل دخول Google. تحقق من الاتصال وحاول مجدداً." });
+        },
+        { once: true },
+      );
+      if (!existing) {
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
     }
-  };
+    return () => {
+      cancelled = true;
+    };
+  }, [configured, googleClientId, handleGoogleCredential, sessionEmail]);
 
   const logout = async () => {
     try {
       await adminApi("/api/admin/logout", { method: "POST", body: "{}" });
     } catch { /* ignore */ }
+    window.google?.accounts?.id?.disableAutoSelect?.();
+    googleInitializedFor.current = null;
     setSessionEmail(null);
     setStatus({ kind: "info", text: "تم تسجيل الخروج." });
   };
@@ -390,6 +451,7 @@ export default function GitHubAdmin() {
   }, [overlay]);
 
   const visibleCount = allCertificates.filter(item => !item.hidden).length;
+  const connected = Boolean(sessionEmail);
 
   return (
     <div style={styles.page} dir="rtl" lang="ar">
@@ -397,7 +459,7 @@ export default function GitHubAdmin() {
         <p style={{ ...styles.muted, margin: 0 }}>مختار البرتاني · إدارة مقيدة ببريد صاحب الموقع</p>
         <h1 style={styles.h1}>إدارة الشهادات والسيرة والملفات</h1>
         <p style={styles.muted}>
-          الدخول ببريد صاحب الموقع فقط عبر رابط سحري. كل حفظ يُنفَّذ خادمياً كـ commit
+          الدخول بحساب Google لصاحب الموقع فقط. كل حفظ يُنفَّذ خادمياً كـ commit
           في مستودع <b dir="ltr">mr1is/mokhtar</b> على فرع main، ثم ينشر Vercel الموقع تلقائياً.
         </p>
         <div style={{ ...styles.row, marginBottom: 18 }}>
@@ -428,34 +490,23 @@ export default function GitHubAdmin() {
 
         {!connected ? (
           <section style={styles.card}>
-            <h2 style={styles.h2}>الدخول ببريد صاحب الموقع فقط</h2>
+            <h2 style={styles.h2}>الدخول بحساب Google لصاحب الموقع فقط</h2>
             <p style={styles.muted}>
-              اكتب بريدك، وسيتحقق الخادم أنه البريد الوحيد المسموح قبل إرسال رابط دخول
-              سحري صالح 15 دقيقة. أي بريد آخر لن تصله رسالة ولن يستطيع الرفع أو الحذف.
-              لا توجد كلمة مرور ولا رمز يُلصق هنا.
+              سجّل الدخول بحساب Google الخاص بك. سيتحقق الخادم من توقيع Google ومن أن
+              البريد هو البريد الوحيد المسموح؛ أي حساب آخر سيُرفض ولن يستطيع الرفع أو الحذف.
+              لا توجد كلمة مرور للموقع ولا رسالة دخول.
             </p>
-            {configured === false && (
+            {configured === false ? (
               <p style={{ ...styles.muted, color: "#a42318" }}>
-                الإعداد الخادمي لم يكتمل بعد في Vercel، لذلك الدخول معطّل بأمان حتى ضبط
-                البريد المسموح وخدمة إرسال البريد ورمز كتابة GitHub الخادمي.
+                إعداد دخول Google لم يكتمل بعد في Vercel: يلزم ضبط GOOGLE_CLIENT_ID في
+                بيئة Production ثم إعادة النشر. الدخول معطّل بأمان حتى اكتمال الإعداد.
               </p>
+            ) : (
+              <div style={{ marginTop: 16, minHeight: 44 }} dir="ltr">
+                <div ref={googleButtonRef} aria-label="تسجيل الدخول باستخدام Google" />
+                {busy === "connect" && <p style={styles.muted}>جارٍ التحقق من حساب Google…</p>}
+              </div>
             )}
-            <label style={styles.label} htmlFor="admin-email">بريدك الإلكتروني</label>
-            <input
-              id="admin-email"
-              style={styles.input}
-              type="email"
-              autoComplete="email"
-              dir="ltr"
-              value={email}
-              onChange={event => setEmail(event.target.value)}
-              placeholder="you@example.com"
-            />
-            <div style={{ marginTop: 16 }}>
-              <button type="button" style={styles.button} disabled={busy === "connect"} onClick={requestLink}>
-                {busy === "connect" ? "جارٍ الإرسال…" : "إرسال رابط الدخول إلى بريدي"}
-              </button>
-            </div>
           </section>
         ) : (
           <>
