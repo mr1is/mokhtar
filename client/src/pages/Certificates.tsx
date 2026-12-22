@@ -1,34 +1,25 @@
 /**
- * صفحة الشهادات: تعرض شهادات صاحب الموقع من بيانات المحتوى الحالية
- * (المحفوظة أو الافتراضية) للعرض والتنزيل. الإضافة والرفع من صفحة الإدارة فقط.
+ * صفحة الشهادات: تعرض الشهادات من بيانات المحتوى القابلة للتحرير في /manage.
  */
+import { useEffect, useMemo } from "react";
 import { ArrowUpLeft, Download, FileText, Globe2, Moon, Sun } from "lucide-react";
-import type { CertificateCategory, PortfolioCertificate } from "@shared/portfolioContent";
-import { getPublishedCertificates } from "@/lib/siteDocuments";
-import { portfolioUiCopy } from "@shared/portfolioTranslations";
-import { portfolioVisuals } from "@shared/portfolioVisuals";
+import { lt } from "@shared/siteContent";
+import { applySeo, getPublishedCertificates, getSiteContent } from "@/lib/siteDocuments";
+import { CustomFields } from "./Home";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
-
-function localizedText(value: string, translations: { ar: string; en: string } | undefined, language: "ar" | "en") {
-  return translations?.[language]?.trim() || value;
-}
 
 export default function Certificates() {
   const { language, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
-  const copy = portfolioUiCopy[language];
+  const content = useMemo(() => getSiteContent(), []);
   const ar = language === "ar";
-  // الشهادات الأساسية في الكود + المرفوعة من الإدارة والمحفوظة في المستودع.
-  const certificates: PortfolioCertificate[] = getPublishedCertificates();
+  const t = (value: Parameters<typeof lt>[0]) => lt(value, language);
+  const certificates = getPublishedCertificates(content);
   const downloadable = certificates.filter(certificate => certificate.fileUrl.startsWith("/"));
-  const sections: { key: CertificateCategory; ar: string; en: string }[] = [
-    { key: "coursera", ar: "شهادات Coursera", en: "Coursera certificates" },
-    { key: "emc-english", ar: "معهد EMC للغة الإنجليزية", en: "EMC English Institute" },
-    { key: "shiraa", ar: "شِراع 2026", en: "Shiraa 2026" },
-    { key: "attaa", ar: "العطاء الرقمية", en: "Digital Giving Initiative" },
-    { key: "workshops", ar: "شهادات الورش", en: "Workshop certificates" },
-  ];
+  const page = content.certificatesPage;
+
+  useEffect(() => { applySeo(content, language); }, [content, language]);
 
   const downloadAll = () => {
     downloadable.forEach((certificate, index) => {
@@ -47,69 +38,59 @@ export default function Certificates() {
     <div className="portfolio-shell certificates-shell" dir={ar ? "rtl" : "ltr"} lang={language}>
       <header className="site-header">
         <a className="brand" href="/" aria-label={ar ? "العودة للرئيسية" : "Back to home"}>
-          <img src={portfolioVisuals.logo} alt={ar ? "رمز علامة مختار البرتاني" : "Mokhtar Albartani brand mark"} />
+          {content.identity.logoUrl && <img src={content.identity.logoUrl} alt={t(content.identity.logoAlt)} />}
           <span>
-            <b>{copy.brandName}</b>
-            <small>{copy.brandRole}</small>
+            <b>{t(content.identity.siteName)}</b>
+            <small>{t(content.identity.brandRole)}</small>
           </span>
         </a>
-
         <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
-          <a href="/">{ar ? "الرئيسية" : "Home"}</a>
-          <a href="/certificates" aria-current="page">{ar ? "الشهادات" : "Certificates"}</a>
+          <a href="/">{t(content.ui.homeNav)}</a>
+          <a href="/certificates" aria-current="page">{t(content.ui.certificatesNav)}</a>
         </nav>
-
         <div className="header-actions">
-          <button
-            className="theme-toggle"
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? copy.themeLight : copy.themeDark}
-            title={theme === "dark" ? copy.themeLight : copy.themeDark}
-          >
+          <button className="theme-toggle" type="button" onClick={toggleTheme}
+            aria-label={theme === "dark" ? t(content.ui.themeLight) : t(content.ui.themeDark)}
+            title={theme === "dark" ? t(content.ui.themeLight) : t(content.ui.themeDark)}>
             {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
-            <span>{theme === "dark" ? copy.themeLight : copy.themeDark}</span>
+            <span>{theme === "dark" ? t(content.ui.themeLight) : t(content.ui.themeDark)}</span>
           </button>
-          <button className="language-toggle" type="button" onClick={toggleLanguage} aria-label={copy.languageTitle} title={copy.languageTitle}>
+          <button className="language-toggle" type="button" onClick={toggleLanguage}
+            aria-label={ar ? "Switch to English" : "التبديل إلى العربية"}
+            title={ar ? "Switch to English" : "التبديل إلى العربية"}>
             <Globe2 size={16} aria-hidden="true" />
-            <span>{copy.languageButton}</span>
+            <span>{ar ? "EN" : "ع"}</span>
           </button>
           <a className="header-contact" href="/#contact">
-            <span>{copy.directContact}</span>
+            <span>{t(content.ui.directContact)}</span>
             <ArrowUpLeft size={16} strokeWidth={2.2} />
           </a>
         </div>
       </header>
 
       <main className="certificates-page">
-        <p className="eyebrow"><FileText size={15} /> {ar ? "الشهادات والوثائق" : "Certificates & documents"}</p>
-        <h1>{ar ? "شهاداتي" : "My certificates"}</h1>
-        <p className="certificates-intro">
-          {ar
-            ? `كل الشهادات المنشورة (${certificates.length}) في مكان واحد، مجمعة بأقسامها، للعرض أو التنزيل.`
-            : `All published certificates (${certificates.length}) in one place, grouped by section, to view or download.`}
-        </p>
+        <p className="eyebrow"><FileText size={15} /> {t(page.eyebrow)}</p>
+        <h1>{t(page.title)}</h1>
+        <p className="certificates-intro">{t(page.intro).replace("{count}", String(certificates.length))}</p>
 
         {downloadable.length > 0 && (
           <button className="button-primary certificates-download-all" type="button" onClick={downloadAll}>
             <Download size={16} aria-hidden="true" />
-            {ar ? "تنزيل الكل" : "Download all"}
+            {t(page.downloadAllLabel)}
           </button>
         )}
 
         {certificates.length > 0 ? (
-          sections.map(section => {
+          content.certificateCategories.map(section => {
             const items = certificates.filter(certificate => (certificate.category ?? "attaa") === section.key);
             if (!items.length) return null;
             return (
-              <section className="certificates-section" key={section.key} aria-label={ar ? section.ar : section.en}>
-                <h2 className="certificates-section-title">{ar ? section.ar : section.en} <span>{items.length}</span></h2>
+              <section className="certificates-section" key={section.key} aria-label={t(section.title)}>
+                <h2 className="certificates-section-title">{t(section.title)} <span>{items.length}</span></h2>
                 <div className="certificates-page-grid">
                   {items.map((certificate, index) => {
-                    const title = localizedText(certificate.title, certificate.titleTranslations, language);
-                    const issuedBy = certificate.issuedBy
-                      ? localizedText(certificate.issuedBy, certificate.issuedByTranslations, language)
-                      : undefined;
+                    const title = certificate.titleTranslations?.[language]?.trim() || certificate.title;
+                    const issuedBy = certificate.issuedByTranslations?.[language]?.trim() || certificate.issuedBy;
                     const isFile = certificate.fileUrl.startsWith("/");
                     const fileName = certificate.fileUrl.split("/").pop() || `certificate-${index + 1}`;
                     return (
@@ -121,16 +102,16 @@ export default function Certificates() {
                         </div>
                         <div className="certificates-page-actions">
                           <a href={certificate.fileUrl} target="_blank" rel="noreferrer">
-                            {isFile ? (ar ? "عرض" : "View") : (ar ? "عرض على Coursera" : "View on Coursera")} <ArrowUpLeft size={15} aria-hidden="true" />
+                            {isFile ? t(page.viewLabel) : t(page.courseraLabel)} <ArrowUpLeft size={15} aria-hidden="true" />
                           </a>
                           {isFile && (
                             <a href={certificate.fileUrl} download={fileName}>
-                              {ar ? "تنزيل" : "Download"} <Download size={15} aria-hidden="true" />
+                              {t(page.downloadLabel)} <Download size={15} aria-hidden="true" />
                             </a>
                           )}
                           {certificate.verifyUrl && (
                             <a href={certificate.verifyUrl} target="_blank" rel="noreferrer">
-                              {ar ? "التحقق" : "Verify"} <ArrowUpLeft size={15} aria-hidden="true" />
+                              {t(page.verifyLabel)} <ArrowUpLeft size={15} aria-hidden="true" />
                             </a>
                           )}
                         </div>
@@ -142,21 +123,23 @@ export default function Certificates() {
             );
           })
         ) : (
-          <p className="certificates-intro">{ar ? "لا توجد شهادات منشورة بعد." : "No certificates published yet."}</p>
+          <p className="certificates-intro">{t(page.emptyLabel)}</p>
         )}
 
+        <CustomFields fields={content.customFields.filter(field => field.section === "education")} language={language} className="section-custom-fields" />
+
         <p className="certificates-manage-note">
-          {ar ? "إضافة شهادة جديدة تتم من " : "New certificates are added from the "}
-          <a href="/manage">{ar ? "صفحة الإدارة" : "management page"}</a>
+          {t(page.manageNote)}
+          <a href="/manage">{t(page.manageLinkLabel)}</a>
           {ar ? " فقط." : " only."}
         </p>
-        <a className="text-link" href="/">{ar ? "العودة للرئيسية" : "Back to home"} <span>←</span></a>
+        <a className="text-link" href="/">{t(page.backLabel)} <span>←</span></a>
       </main>
 
       <footer className="site-footer">
-        <p>{copy.footer.copyright}</p>
-        <a href="/">{ar ? "الرئيسية" : "Home"} <span>↑</span></a>
-        <p>Arabic / English</p>
+        <p>{t(content.footer.copyright)}</p>
+        <a href="/">{t(content.ui.homeNav)} <span>↑</span></a>
+        <p>{content.footer.note}</p>
       </footer>
     </div>
   );

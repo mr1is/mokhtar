@@ -17,6 +17,7 @@ const OWNER = "mr1is";
 const REPO = "mokhtar";
 const BRANCH = "main";
 const DATA_PATH = "client/src/data/siteDocuments.json";
+const CONTENT_PATH = "client/src/data/siteContent.json";
 const CV_REPO_PATH = "client/public/assets/portfolio/resume/Moktar_CV1.pdf";
 const CV_PUBLIC_URL = "/assets/portfolio/resume/Moktar_CV1.pdf";
 const MAX_FILE_BYTES = 3 * 1024 * 1024; // حد حمولة Vercel Functions عملياً
@@ -64,7 +65,7 @@ async function github(path: string, init: RequestInit = {}): Promise<any> {
 function validUploadPath(path: unknown): path is string {
   return (
     typeof path === "string" &&
-    /^(client\/public\/assets\/portfolio\/(certificates|uploads)\/[a-z0-9][a-z0-9-]*\.(pdf|jpg|png|webp))$/.test(path)
+    /^(client\/public\/assets\/portfolio\/(certificates|uploads|images)\/[a-z0-9][a-z0-9-]*\.(pdf|jpg|png|webp))$/.test(path)
   );
 }
 
@@ -89,6 +90,7 @@ type Plan = {
   mutate: (overlay: Overlay) => Overlay | null;
   files?: { path: string; base64: string }[];
   deletes?: string[];
+  jsonFiles?: { path: string; value: unknown }[];
 };
 
 async function commitAtomically(plan: Plan): Promise<{ sha: string; url: string; overlay: Overlay }> {
@@ -127,6 +129,16 @@ async function commitAtomically(plan: Plan): Promise<{ sha: string; url: string;
           }),
         });
         entries.push({ path: DATA_PATH, mode: "100644", type: "blob", sha: blob.sha });
+      }
+      for (const jsonFile of plan.jsonFiles ?? []) {
+        const blob = await github(`/repos/${OWNER}/${REPO}/git/blobs`, {
+          method: "POST",
+          body: JSON.stringify({
+            content: Buffer.from(`${JSON.stringify(jsonFile.value, null, 2)}\n`, "utf8").toString("base64"),
+            encoding: "base64",
+          }),
+        });
+        entries.push({ path: jsonFile.path, mode: "100644", type: "blob", sha: blob.sha });
       }
       for (const path of plan.deletes ?? []) {
         entries.push({ path, mode: "100644", type: "blob", sha: null });
@@ -264,6 +276,70 @@ function planFromOperation(body: any): Plan {
     };
   }
 
+
+  if (op.type === "saveContent") {
+    const content = op.content;
+    if (!content || typeof content !== "object" || Array.isArray(content)) throw new Error("بيانات المحتوى غير صالحة.");
+    const serialized = JSON.stringify(content);
+    if (serialized.length > 900000) throw new Error("حجم بيانات المحتوى كبير جداً.");
+    // رفض روابط خطرة وحدود أساسية على النصوص والقوائم
+    const walk = (value: any, depth: number): void => {
+      if (depth > 12) throw new Error("بنية المحتوى عميقة جداً.");
+      if (typeof value === "string") {
+        if (value.length > 20000) throw new Error("أحد النصوص طويل جداً.");
+        if (/^\s*(javascript|data:text\/html|vbscript):/i.test(value)) throw new Error("رابط غير مسموح في المحتوى.");
+      } else if (Array.isArray(value)) {
+        if (value.length > 300) throw new Error("إحدى القوائم كبيرة جداً.");
+        value.forEach(item => walk(item, depth + 1));
+      } else if (value && typeof value === "object") {
+        Object.values(value).forEach(item => walk(item, depth + 1));
+      }
+    };
+    walk(content, 0);
+    if (!content.identity?.siteName?.ar || !content.profile?.name?.ar) {
+      throw new Error("اسم الموقع والاسم الشخصي بالعربية مطلوبان.");
+    }
+    const files = Array.isArray(op.files) ? op.files : [];
+    if (files.length > 12) throw new Error("عدد الملفات في الحفظ الواحد كبير. احفظ على دفعات.");
+    let totalBase64 = 0;
+    const cleanFiles = files.map((file: any) => {
+      const isCv = file?.path === CV_REPO_PATH;
+      if ((!isCv && !validUploadPath(file?.path)) || !validBase64File(file?.base64)) {
+        throw new Error("أحد الملفات المرفوعة غير صالح أو أكبر من 3MB.");
+      }
+      const detected = detectType(file.base64);
+      if (!detected) throw new Error("محتوى أحد الملفات لا يطابق نوعاً مدعوماً (PDF/JPG/PNG/WebP).");
+      if (isCv && detected !== "application/pdf") throw new Error("السيرة الذاتية يجب أن تكون PDF.");
+      if (String(file.path).includes("/images/") && !detected.startsWith("image/")) {
+        throw new Error("ملفات الصور يجب أن تكون JPG أو PNG أو WebP.");
+      }
+      totalBase64 += file.base64.length;
+      return { path: file.path, base64: file.base64 };
+    });
+    if (totalBase64 > 4200000) throw new Error("مجموع الملفات في هذا الحفظ كبير. ارفع ملفاً واحداً ثم احفظ، وكرر.");
+    const deletes = (Array.isArray(op.deletes) ? op.deletes : []).filter(
+      (path: any) => typeof path === "string" && validUploadPath(path),
+    );
+    const documents = Array.isArray(op.documents) ? op.documents.slice(0, 100).map((doc: any) => ({
+      id: String(doc.id || "").slice(0, 120),
+      title: String(doc.title || "").slice(0, 300),
+      fileUrl: String(doc.fileUrl || "").slice(0, 1000),
+      uploadedAt: String(doc.uploadedAt || new Date().toISOString()).slice(0, 40),
+    })).filter((doc: any) => doc.id && doc.fileUrl.startsWith("/assets/portfolio/uploads/")) : [];
+    return {
+      message: "feat: update site content from admin",
+      files: cleanFiles,
+      deletes,
+      jsonFiles: [{ path: CONTENT_PATH, value: { version: 1, content: { ...content, version: 1 } } }],
+      mutate: () => ({
+        certificates: [],
+        hiddenCertificateIds: [],
+        resume: content.resume ?? null,
+        documents,
+      }),
+    };
+  }
+
   throw new Error("عملية غير معروفة.");
 }
 
@@ -307,6 +383,24 @@ export default async function handler(req: any, res: any) {
     if (action === "logout" && req.method === "POST") {
       res.setHeader("Set-Cookie", clearSessionCookie());
       return res.status(200).json({ ok: true });
+    }
+
+    if (action === "content" && req.method === "GET") {
+      let content: any = null;
+      try {
+        const current = await github(`/repos/${OWNER}/${REPO}/contents/${CONTENT_PATH}?ref=${BRANCH}`);
+        content = JSON.parse(Buffer.from(current.content, "base64").toString("utf8"))?.content ?? null;
+      } catch (error: any) {
+        if (error.status !== 404) throw error;
+      }
+      let overlay = emptyOverlay();
+      try {
+        const current = await github(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=${BRANCH}`);
+        overlay = normalizeOverlay(JSON.parse(Buffer.from(current.content, "base64").toString("utf8")));
+      } catch (error: any) {
+        if (error.status !== 404) throw error;
+      }
+      return res.status(200).json({ content, overlay });
     }
 
     if (action === "overlay" && req.method === "GET") {
