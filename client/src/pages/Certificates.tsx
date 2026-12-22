@@ -3,8 +3,8 @@
  * (المحفوظة أو الافتراضية) للعرض والتنزيل. الإضافة والرفع من صفحة الإدارة فقط.
  */
 import { ArrowUpLeft, Download, FileText, Globe2, Moon, Sun } from "lucide-react";
-import { trpc } from "@/lib/trpc";
-import { defaultPortfolioContent, type CertificateCategory, type PortfolioCertificate } from "@shared/portfolioContent";
+import type { CertificateCategory, PortfolioCertificate } from "@shared/portfolioContent";
+import { getPublishedCertificates } from "@/lib/siteDocuments";
 import { portfolioUiCopy } from "@shared/portfolioTranslations";
 import { portfolioVisuals } from "@shared/portfolioVisuals";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -15,18 +15,12 @@ function localizedText(value: string, translations: { ar: string; en: string } |
 }
 
 export default function Certificates() {
-  const { data: savedContent } = trpc.portfolio.get.useQuery();
   const { language, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const copy = portfolioUiCopy[language];
   const ar = language === "ar";
-  // الشهادات المنشورة في الكود أساسية دائماً، وتُدمج مع أي شهادات محفوظة دون تكرار.
-  const certificates: PortfolioCertificate[] = [
-    ...defaultPortfolioContent.certificates,
-    ...(savedContent?.certificates ?? []).filter(
-      saved => !defaultPortfolioContent.certificates.some(item => item.id === saved.id || item.fileUrl === saved.fileUrl),
-    ),
-  ];
+  // الشهادات الأساسية في الكود + المرفوعة من الإدارة والمحفوظة في المستودع.
+  const certificates: PortfolioCertificate[] = getPublishedCertificates();
   const downloadable = certificates.filter(certificate => certificate.fileUrl.startsWith("/"));
   const sections: { key: CertificateCategory; ar: string; en: string }[] = [
     { key: "coursera", ar: "شهادات Coursera", en: "Coursera certificates" },

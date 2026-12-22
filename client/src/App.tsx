@@ -9,7 +9,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { getCanonicalPortfolioUrl } from "./lib/canonicalOrigin";
 import Home from "./pages/Home";
 import Certificates from "./pages/Certificates";
-import PortfolioEditor from "./pages/PortfolioEditor";
+import GitHubAdmin from "./pages/GitHubAdmin";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -17,7 +17,7 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/certificates"} component={Certificates} />
-      <Route path={"/manage"} component={PortfolioEditor} />
+      <Route path={"/manage"} component={GitHubAdmin} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

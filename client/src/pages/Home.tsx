@@ -27,11 +27,11 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import React, { useEffect } from "react";
-import { trpc } from "@/lib/trpc";
 import { defaultPortfolioContent, type CustomFieldSection, type PortfolioCustomField } from "@shared/portfolioContent";
 import { englishPortfolioContent, getSkillCategories, portfolioUiCopy } from "@shared/portfolioTranslations";
 import { portfolioVisuals } from "@shared/portfolioVisuals";
 import { selectedProjects } from "@shared/selectedProjects";
+import { getPublishedCertificates, getPublishedResume } from "@/lib/siteDocuments";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 
@@ -77,21 +77,15 @@ function CustomFields({ fields, language, className = "" }: { fields: PortfolioC
 }
 
 export default function Home() {
-  const { data: savedContent } = trpc.portfolio.get.useQuery();
   const { language, toggleLanguage } = useLanguage();
-  const translatedPortfolio = language === "en" ? englishPortfolioContent : savedContent ?? defaultPortfolioContent;
+  const translatedPortfolio = language === "en" ? englishPortfolioContent : defaultPortfolioContent;
   const portfolio = {
     ...translatedPortfolio,
-    certificates: [
-      ...defaultPortfolioContent.certificates,
-      ...(savedContent?.certificates ?? []).filter(
-        saved => !defaultPortfolioContent.certificates.some(item => item.id === saved.id || item.fileUrl === saved.fileUrl),
-      ),
-    ],
-    resume: savedContent?.resume ?? defaultPortfolioContent.resume,
-    customFields: savedContent?.customFields ?? defaultPortfolioContent.customFields,
+    certificates: getPublishedCertificates(),
+    resume: getPublishedResume(),
+    customFields: defaultPortfolioContent.customFields,
   };
-  const portraitUrl = savedContent?.profile.portraitUrl ?? portfolio.profile.portraitUrl;
+  const portraitUrl = portfolio.profile.portraitUrl;
   const copy = portfolioUiCopy[language];
   const { theme, toggleTheme } = useTheme();
   const navItems = copy.nav.map((label, index) => [label, ["#about", "#experience", "#skills", "#education"][index]] as const);
