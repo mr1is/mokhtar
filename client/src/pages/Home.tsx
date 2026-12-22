@@ -31,6 +31,7 @@ import { trpc } from "@/lib/trpc";
 import { defaultPortfolioContent, type CustomFieldSection, type PortfolioCustomField } from "@shared/portfolioContent";
 import { englishPortfolioContent, getSkillCategories, portfolioUiCopy } from "@shared/portfolioTranslations";
 import { portfolioVisuals } from "@shared/portfolioVisuals";
+import { selectedProjects } from "@shared/selectedProjects";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 
@@ -134,6 +135,7 @@ export default function Home() {
           {navItems.map(([label, href]) => (
             <a href={href} key={href}>{label}</a>
           ))}
+          <a href="/certificates">{language === "ar" ? "الشهادات" : "Certificates"}</a>
         </nav>
 
         <div className="header-actions">
@@ -244,6 +246,26 @@ export default function Home() {
               <figcaption><i /> {copy.project.caption}</figcaption>
             </figure>
           </article>
+          <div className="selected-projects">
+            <p className="selected-projects-title">{language === "ar" ? "مشاريع أخرى من GitHub" : "More projects from GitHub"}</p>
+            <div className="selected-projects-grid">
+              {selectedProjects.map((project, index) => (
+                <article className="selected-project-card" key={project.id}>
+                  <span className="selected-project-index">{String(index + 2).padStart(2, "0")}</span>
+                  <h3>{project.title[language]}</h3>
+                  <p>{project.description[language]}</p>
+                  <div className="project-tags" aria-label={copy.project.tags}>
+                    {project.tags.map(tag => <span key={tag}>{tag}</span>)}
+                  </div>
+                  <div className="selected-project-links">
+                    {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">{language === "ar" ? "الموقع الحي" : "Live site"}<ArrowUpLeft size={15} aria-hidden="true" /></a>}
+                    {project.codeUrl && <a href={project.codeUrl} target="_blank" rel="noreferrer"><Github size={15} aria-hidden="true" />{language === "ar" ? "الكود" : "Code"}</a>}
+                    {project.privateRepo && <span className="private-repo-badge">{language === "ar" ? "مستودع خاص" : "Private repository"}</span>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section className="career-section" id="experience" aria-labelledby="career-title">
@@ -373,7 +395,7 @@ export default function Home() {
             </article>
           </div>
           {portfolio.certificates.length > 0 && <div className="certificate-area">
-            <div className="certificate-area-head"><p>{language === "ar" ? "الشهادات والوثائق" : "Certificates & documents"}</p><FileText size={19} /></div>
+            <div className="certificate-area-head"><p>{language === "ar" ? "الشهادات والوثائق" : "Certificates & documents"}</p><a className="certificate-area-link" href="/certificates">{language === "ar" ? "كل الشهادات" : "All certificates"}<ArrowUpLeft size={15} aria-hidden="true" /></a><FileText size={19} /></div>
             <div className="certificate-grid">
               {portfolio.certificates.map((certificate, index) => {
                 const title = localizedText(certificate.title, certificate.titleTranslations, language);

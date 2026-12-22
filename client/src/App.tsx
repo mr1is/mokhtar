@@ -8,6 +8,7 @@ import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { getCanonicalPortfolioUrl } from "./lib/canonicalOrigin";
 import Home from "./pages/Home";
+import Certificates from "./pages/Certificates";
 import PortfolioEditor from "./pages/PortfolioEditor";
 
 function Router() {
@@ -15,6 +16,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/certificates"} component={Certificates} />
       <Route path={"/manage"} component={PortfolioEditor} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
