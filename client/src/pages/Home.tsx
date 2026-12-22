@@ -82,7 +82,12 @@ export default function Home() {
   const translatedPortfolio = language === "en" ? englishPortfolioContent : savedContent ?? defaultPortfolioContent;
   const portfolio = {
     ...translatedPortfolio,
-    certificates: savedContent?.certificates ?? defaultPortfolioContent.certificates,
+    certificates: [
+      ...defaultPortfolioContent.certificates,
+      ...(savedContent?.certificates ?? []).filter(
+        saved => !defaultPortfolioContent.certificates.some(item => item.id === saved.id || item.fileUrl === saved.fileUrl),
+      ),
+    ],
     resume: savedContent?.resume ?? defaultPortfolioContent.resume,
     customFields: savedContent?.customFields ?? defaultPortfolioContent.customFields,
   };
@@ -397,13 +402,13 @@ export default function Home() {
           {portfolio.certificates.length > 0 && <div className="certificate-area">
             <div className="certificate-area-head"><p>{language === "ar" ? "الشهادات والوثائق" : "Certificates & documents"}</p><a className="certificate-area-link" href="/certificates">{language === "ar" ? "كل الشهادات" : "All certificates"}<ArrowUpLeft size={15} aria-hidden="true" /></a><FileText size={19} /></div>
             <div className="certificate-grid">
-              {portfolio.certificates.map((certificate, index) => {
+              {portfolio.certificates.slice(0, 4).map((certificate, index) => {
                 const title = localizedText(certificate.title, certificate.titleTranslations, language);
                 const issuedBy = certificate.issuedBy ? localizedText(certificate.issuedBy, certificate.issuedByTranslations, language) : undefined;
                 return <article className="certificate-card" key={certificate.id}>
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <div><h3>{title}</h3>{(issuedBy || certificate.year) && <p>{[issuedBy, certificate.year].filter(Boolean).join(" · ")}</p>}</div>
-                  <a href={certificate.fileUrl} target="_blank" rel="noreferrer" download>{language === "ar" ? "عرض / تنزيل" : "Open / Download"}<ArrowUpLeft size={15} /></a>
+                  <a href={certificate.fileUrl} target="_blank" rel="noreferrer" download={certificate.fileUrl.startsWith("/") ? true : undefined}>{certificate.fileUrl.startsWith("/") ? (language === "ar" ? "عرض / تنزيل" : "Open / Download") : (language === "ar" ? "عرض على Coursera" : "View on Coursera")}<ArrowUpLeft size={15} /></a>
                 </article>;
               })}
             </div>

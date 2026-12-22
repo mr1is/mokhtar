@@ -4,7 +4,7 @@
  */
 import { ArrowUpLeft, Download, FileText, Globe2, Moon, Sun } from "lucide-react";
 import { trpc } from "@/lib/trpc";
-import { defaultPortfolioContent } from "@shared/portfolioContent";
+import { defaultPortfolioContent, type CertificateCategory, type PortfolioCertificate } from "@shared/portfolioContent";
 import { portfolioUiCopy } from "@shared/portfolioTranslations";
 import { portfolioVisuals } from "@shared/portfolioVisuals";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -19,11 +19,25 @@ export default function Certificates() {
   const { language, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const copy = portfolioUiCopy[language];
-  const certificates = savedContent?.certificates ?? defaultPortfolioContent.certificates;
   const ar = language === "ar";
+  // الشهادات المنشورة في الكود أساسية دائماً، وتُدمج مع أي شهادات محفوظة دون تكرار.
+  const certificates: PortfolioCertificate[] = [
+    ...defaultPortfolioContent.certificates,
+    ...(savedContent?.certificates ?? []).filter(
+      saved => !defaultPortfolioContent.certificates.some(item => item.id === saved.id || item.fileUrl === saved.fileUrl),
+    ),
+  ];
+  const downloadable = certificates.filter(certificate => certificate.fileUrl.startsWith("/"));
+  const sections: { key: CertificateCategory; ar: string; en: string }[] = [
+    { key: "coursera", ar: "شهادات Coursera", en: "Coursera certificates" },
+    { key: "emc-english", ar: "معهد EMC للغة الإنجليزية", en: "EMC English Institute" },
+    { key: "shiraa", ar: "شِراع 2026", en: "Shiraa 2026" },
+    { key: "attaa", ar: "العطاء الرقمية", en: "Digital Giving Initiative" },
+    { key: "workshops", ar: "شهادات الورش", en: "Workshop certificates" },
+  ];
 
   const downloadAll = () => {
-    certificates.forEach((certificate, index) => {
+    downloadable.forEach((certificate, index) => {
       window.setTimeout(() => {
         const link = document.createElement("a");
         link.href = certificate.fileUrl;
@@ -78,11 +92,11 @@ export default function Certificates() {
         <h1>{ar ? "شهاداتي" : "My certificates"}</h1>
         <p className="certificates-intro">
           {ar
-            ? "كل الشهادات المنشورة في مكان واحد، للعرض أو التنزيل."
-            : "All published certificates in one place, to view or download."}
+            ? `كل الشهادات المنشورة (${certificates.length}) في مكان واحد، مجمعة بأقسامها، للعرض أو التنزيل.`
+            : `All published certificates (${certificates.length}) in one place, grouped by section, to view or download.`}
         </p>
 
-        {certificates.length > 0 && (
+        {downloadable.length > 0 && (
           <button className="button-primary certificates-download-all" type="button" onClick={downloadAll}>
             <Download size={16} aria-hidden="true" />
             {ar ? "تنزيل الكل" : "Download all"}
@@ -90,32 +104,49 @@ export default function Certificates() {
         )}
 
         {certificates.length > 0 ? (
-          <div className="certificates-page-grid">
-            {certificates.map((certificate, index) => {
-              const title = localizedText(certificate.title, certificate.titleTranslations, language);
-              const issuedBy = certificate.issuedBy
-                ? localizedText(certificate.issuedBy, certificate.issuedByTranslations, language)
-                : undefined;
-              const fileName = certificate.fileUrl.split("/").pop() || `certificate-${index + 1}`;
-              return (
-                <article className="certificates-page-card" key={certificate.id}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h2>{title}</h2>
-                    {(issuedBy || certificate.year) && <p>{[issuedBy, certificate.year].filter(Boolean).join(" · ")}</p>}
-                  </div>
-                  <div className="certificates-page-actions">
-                    <a href={certificate.fileUrl} target="_blank" rel="noreferrer">
-                      {ar ? "عرض" : "View"} <ArrowUpLeft size={15} aria-hidden="true" />
-                    </a>
-                    <a href={certificate.fileUrl} download={fileName}>
-                      {ar ? "تنزيل" : "Download"} <Download size={15} aria-hidden="true" />
-                    </a>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          sections.map(section => {
+            const items = certificates.filter(certificate => (certificate.category ?? "attaa") === section.key);
+            if (!items.length) return null;
+            return (
+              <section className="certificates-section" key={section.key} aria-label={ar ? section.ar : section.en}>
+                <h2 className="certificates-section-title">{ar ? section.ar : section.en} <span>{items.length}</span></h2>
+                <div className="certificates-page-grid">
+                  {items.map((certificate, index) => {
+                    const title = localizedText(certificate.title, certificate.titleTranslations, language);
+                    const issuedBy = certificate.issuedBy
+                      ? localizedText(certificate.issuedBy, certificate.issuedByTranslations, language)
+                      : undefined;
+                    const isFile = certificate.fileUrl.startsWith("/");
+                    const fileName = certificate.fileUrl.split("/").pop() || `certificate-${index + 1}`;
+                    return (
+                      <article className="certificates-page-card" key={certificate.id}>
+                        <span>{String(index + 1).padStart(2, "0")}</span>
+                        <div>
+                          <h3>{title}</h3>
+                          {(issuedBy || certificate.year) && <p>{[issuedBy, certificate.year].filter(Boolean).join(" · ")}</p>}
+                        </div>
+                        <div className="certificates-page-actions">
+                          <a href={certificate.fileUrl} target="_blank" rel="noreferrer">
+                            {isFile ? (ar ? "عرض" : "View") : (ar ? "عرض على Coursera" : "View on Coursera")} <ArrowUpLeft size={15} aria-hidden="true" />
+                          </a>
+                          {isFile && (
+                            <a href={certificate.fileUrl} download={fileName}>
+                              {ar ? "تنزيل" : "Download"} <Download size={15} aria-hidden="true" />
+                            </a>
+                          )}
+                          {certificate.verifyUrl && (
+                            <a href={certificate.verifyUrl} target="_blank" rel="noreferrer">
+                              {ar ? "التحقق" : "Verify"} <ArrowUpLeft size={15} aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })
         ) : (
           <p className="certificates-intro">{ar ? "لا توجد شهادات منشورة بعد." : "No certificates published yet."}</p>
         )}
