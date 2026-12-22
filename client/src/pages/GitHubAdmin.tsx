@@ -1,9 +1,8 @@
 /**
- * لوحة إدارة ثابتة تعتمد GitHub مباشرة (بدون خادم خلفي):
- * - الرمز يدخله صاحب الموقع في متصفحه فقط ويُحفظ في sessionStorage.
- * - كل رفع/حذف يُنفَّذ كـ commit واحد ذرّي عبر GitHub Git Data API
- *   (blob + tree + commit + ref) على فرع main، ثم ينشر Vercel تلقائياً.
- * - الرمز لا يُرسل إلا إلى api.github.com ولا يُحفظ في المستودع أو الحزمة.
+ * لوحة إدارة مقيدة ببريد صاحب الموقع فقط:
+ * - الدخول برابط سحري يصل إلى البريد المسموح وحده (يتحقق الخادم).
+ * - الرفع والحذف يمران عبر Vercel Function؛ رمز GitHub خادمي فقط
+ *   ولا يصل إلى المتصفح، وكل تغيير commit ذرّي على main ثم نشر Vercel.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
@@ -13,19 +12,12 @@ import {
 } from "@shared/portfolioContent";
 import { siteDocuments, type SiteDocument, type SiteDocumentsOverlay } from "@/lib/siteDocuments";
 
-const OWNER = "mr1is";
-const REPO = "mokhtar";
-const BRANCH = "main";
-const API = "https://api.github.com";
-const DATA_PATH = "client/src/data/siteDocuments.json";
 const CERT_DIR = "client/public/assets/portfolio/certificates";
 const UPLOAD_DIR = "client/public/assets/portfolio/uploads";
-const CV_REPO_PATH = "client/public/assets/portfolio/resume/Moktar_CV1.pdf";
 const CV_PUBLIC_URL = "/assets/portfolio/resume/Moktar_CV1.pdf";
-const TOKEN_KEY = "mokhtar-github-admin-token";
-const MAX_CERT_BYTES = 20 * 1024 * 1024;
-const MAX_CV_BYTES = 10 * 1024 * 1024;
-const MAX_DOC_BYTES = 20 * 1024 * 1024;
+const MAX_CERT_BYTES = 3 * 1024 * 1024;
+const MAX_CV_BYTES = 3 * 1024 * 1024;
+const MAX_DOC_BYTES = 3 * 1024 * 1024;
 
 const CATEGORIES: { key: CertificateCategory; label: string }[] = [
   { key: "coursera", label: "شهادات Coursera" },
@@ -93,145 +85,26 @@ async function fileToBase64(file: File): Promise<string> {
   return btoa(binary);
 }
 
-function base64ToUtf8(value: string): string {
-  const binary = atob(value.replace(/\n/g, ""));
-  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
-}
-
-function utf8ToBase64(value: string): string {
-  const bytes = new TextEncoder().encode(value);
-  let binary = "";
-  bytes.forEach(byte => {
-    binary += String.fromCharCode(byte);
-  });
-  return btoa(binary);
-}
-
-class GitHubError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
-
-async function github(token: string, path: string, init: RequestInit = {}): Promise<any> {
-  const response = await fetch(`${API}${path}`, {
+async function adminApi(path: string, init: RequestInit = {}): Promise<any> {
+  const response = await fetch(path, {
     ...init,
+    credentials: "same-origin",
     headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${token}`,
-      "X-GitHub-Api-Version": "2022-11-28",
+      "x-admin-request": "1",
       ...(init.body ? { "Content-Type": "application/json" } : {}),
       ...(init.headers ?? {}),
     },
   });
-  const text = await response.text();
-  let data: any = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = null;
-  }
-  if (!response.ok) {
-    throw new GitHubError(response.status, data?.message || `HTTP ${response.status}`);
-  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.error || `خطأ في الخادم (${response.status})`);
   return data;
 }
 
 function arabicError(error: unknown): string {
-  if (error instanceof GitHubError) {
-    if (error.status === 401) return "الرمز غير صحيح أو منتهي الصلاحية. أنشئ رمزاً جديداً وحاول مجدداً.";
-    if (error.status === 403) return "GitHub رفض الطلب: تأكد أن الرمز له صلاحية Contents: Read and write على مستودع mokhtar فقط، وأنك لم تتجاوز حد الطلبات.";
-    if (error.status === 404) return "لم يتم العثور على المستودع أو الملف. تأكد أن الرمز مخصص لمستودع mr1is/mokhtar.";
-    if (error.status === 409 || error.status === 422) return "تغيّر فرع main أثناء الحفظ. حدّث الصفحة وحاول مرة أخرى.";
-    return `خطأ من GitHub (${error.status}): ${error.message}`;
-  }
   return error instanceof Error ? error.message : "حدث خطأ غير متوقع.";
 }
 
-type CommitPlan = {
-  message: string;
-  /** يعيد البيانات الجديدة، أو null إذا لم يعد هناك تغيير مطلوب. */
-  mutate: (overlay: SiteDocumentsOverlay) => SiteDocumentsOverlay | null;
-  /** ملفات إضافية تُرفع في نفس الـ commit (المحتوى base64). */
-  files?: { path: string; base64: string }[];
-  /** مسارات تُحذف في نفس الـ commit. */
-  deletes?: string[];
-};
-
-/**
- * تنفيذ ذرّي: يقرأ أحدث HEAD وبيانات الموقع، ثم blob/tree/commit/ref.
- * عند تعارض HEAD يعيد المحاولة من أحدث حالة حتى لا يضيع أي تغيير متزامن.
- */
-async function commitAtomically(token: string, plan: CommitPlan): Promise<{ sha: string; url: string; overlay: SiteDocumentsOverlay }> {
-  let lastError: unknown = null;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      const ref = await github(token, `/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`);
-      const headSha: string = ref.object.sha;
-      const headCommit = await github(token, `/repos/${OWNER}/${REPO}/git/commits/${headSha}`);
-      const baseTree: string = headCommit.tree.sha;
-
-      let overlay = emptyOverlay();
-      try {
-        const current = await github(
-          token,
-          `/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=${headSha}`,
-        );
-        if (current?.content) overlay = normalizeOverlay(JSON.parse(base64ToUtf8(current.content)));
-      } catch (error) {
-        if (!(error instanceof GitHubError && error.status === 404)) throw error;
-      }
-
-      const nextOverlay = plan.mutate(structuredClone(overlay));
-      if (!nextOverlay && !(plan.files?.length || plan.deletes?.length)) {
-        throw new Error("لا يوجد تغيير جديد لحفظه.");
-      }
-
-      const entries: TreeEntry[] = [];
-      for (const file of plan.files ?? []) {
-        const blob = await github(token, `/repos/${OWNER}/${REPO}/git/blobs`, {
-          method: "POST",
-          body: JSON.stringify({ content: file.base64, encoding: "base64" }),
-        });
-        entries.push({ path: file.path, mode: "100644", type: "blob", sha: blob.sha });
-      }
-      if (nextOverlay) {
-        const json = `${JSON.stringify(nextOverlay, null, 2)}\n`;
-        const blob = await github(token, `/repos/${OWNER}/${REPO}/git/blobs`, {
-          method: "POST",
-          body: JSON.stringify({ content: utf8ToBase64(json), encoding: "base64" }),
-        });
-        entries.push({ path: DATA_PATH, mode: "100644", type: "blob", sha: blob.sha });
-      }
-      for (const path of plan.deletes ?? []) {
-        entries.push({ path, mode: "100644", type: "blob", sha: null });
-      }
-
-      const tree = await github(token, `/repos/${OWNER}/${REPO}/git/trees`, {
-        method: "POST",
-        body: JSON.stringify({ base_tree: baseTree, tree: entries }),
-      });
-      const commit = await github(token, `/repos/${OWNER}/${REPO}/git/commits`, {
-        method: "POST",
-        body: JSON.stringify({ message: plan.message, tree: tree.sha, parents: [headSha] }),
-      });
-      await github(token, `/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`, {
-        method: "PATCH",
-        body: JSON.stringify({ sha: commit.sha, force: false }),
-      });
-      return { sha: commit.sha, url: commit.html_url, overlay: nextOverlay ?? overlay };
-    } catch (error) {
-      lastError = error;
-      const retryable =
-        error instanceof GitHubError && (error.status === 409 || error.status === 422);
-      if (!retryable || attempt === 2) throw error;
-    }
-  }
-  throw lastError ?? new Error("تعذّر الحفظ.");
-}
+type Operation = Record<string, unknown>;
 
 const styles: Record<string, CSSProperties> = {
   page: { minHeight: "100vh", background: "#f6f1e7", color: "#17324a", fontFamily: "system-ui, 'Segoe UI', Tahoma, Arial, sans-serif", padding: "24px 16px 64px" },
@@ -251,15 +124,9 @@ const styles: Record<string, CSSProperties> = {
 };
 
 export default function GitHubAdmin() {
-  const [token, setToken] = useState(() => {
-    try {
-      return sessionStorage.getItem(TOKEN_KEY) ?? "";
-    } catch {
-      return "";
-    }
-  });
-  const [tokenInput, setTokenInput] = useState("");
-  const [connected, setConnected] = useState(false);
+  const [email, setEmail] = useState("");
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [configured, setConfigured] = useState<boolean | null>(null);
   const [busy, setBusy] = useState("");
   const [status, setStatus] = useState<Status>(null);
   const [overlay, setOverlay] = useState<SiteDocumentsOverlay>(() => normalizeOverlay(siteDocuments));
@@ -288,67 +155,48 @@ export default function GitHubAdmin() {
     };
   }, []);
 
-  const validateToken = useCallback(async (candidate: string) => {
-    const repo = await github(candidate, `/repos/${OWNER}/${REPO}`);
-    if (!repo?.permissions?.push) {
-      throw new Error("هذا الرمز لا يملك صلاحية الكتابة على مستودع mokhtar. أنشئ Fine-grained token بصلاحية Contents: Read and write لهذا المستودع فقط.");
-    }
-    return repo;
-  }, []);
-
-  const refreshOverlay = useCallback(async (candidate: string) => {
-    try {
-      const current = await github(candidate, `/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=${BRANCH}`);
-      if (current?.content) setOverlay(normalizeOverlay(JSON.parse(base64ToUtf8(current.content))));
-    } catch (error) {
-      if (!(error instanceof GitHubError && error.status === 404)) throw error;
-    }
+  const refreshOverlay = useCallback(async () => {
+    const data = await adminApi("/api/admin/overlay");
+    if (data?.overlay) setOverlay(normalizeOverlay(data.overlay));
   }, []);
 
   useEffect(() => {
-    if (!token || connected) return;
     let cancelled = false;
     (async () => {
       try {
-        await validateToken(token);
-        await refreshOverlay(token);
-        if (!cancelled) {
-          setConnected(true);
-          setStatus({ kind: "success", text: "تم التحقق من الرمز. يمكنك الآن الرفع والحفظ." });
+        const data = await adminApi("/api/admin/session");
+        if (cancelled) return;
+        setConfigured(Boolean(data.configured));
+        setSessionEmail(data.authenticated ? data.email : null);
+        const login = new URLSearchParams(window.location.search).get("login");
+        if (login === "invalid") {
+          setStatus({ kind: "error", text: "رابط الدخول غير صالح أو منتهي. اطلب رابطاً جديداً ببريدك المسموح." });
+        } else if (login === "ok" && data.authenticated) {
+          setStatus({ kind: "success", text: "تم تسجيل الدخول ببريدك. يمكنك الآن الرفع والحفظ." });
         }
+        if (data.authenticated) await refreshOverlay();
       } catch (error) {
-        if (!cancelled) {
-          setStatus({ kind: "error", text: arabicError(error) });
-          try {
-            sessionStorage.removeItem(TOKEN_KEY);
-          } catch { /* ignore */ }
-          setToken("");
-        }
+        if (!cancelled) setStatus({ kind: "error", text: arabicError(error) });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [token, connected, validateToken, refreshOverlay]);
+  }, [refreshOverlay]);
 
-  const connect = async () => {
-    const candidate = tokenInput.trim();
-    if (!candidate) {
-      setStatus({ kind: "error", text: "الصق رمز GitHub أولاً." });
+  const requestLink = async () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setStatus({ kind: "error", text: "اكتب بريدك الإلكتروني الصحيح." });
       return;
     }
     setBusy("connect");
     setStatus(null);
     try {
-      await validateToken(candidate);
-      await refreshOverlay(candidate);
-      try {
-        sessionStorage.setItem(TOKEN_KEY, candidate);
-      } catch { /* ignore */ }
-      setToken(candidate);
-      setTokenInput("");
-      setConnected(true);
-      setStatus({ kind: "success", text: "تم الاتصال بالمستودع بنجاح. الرمز محفوظ في جلسة هذا التبويب فقط." });
+      const data = await adminApi("/api/admin/request-link", {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      setStatus({ kind: "success", text: data.message });
     } catch (error) {
       setStatus({ kind: "error", text: arabicError(error) });
     } finally {
@@ -356,13 +204,12 @@ export default function GitHubAdmin() {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     try {
-      sessionStorage.removeItem(TOKEN_KEY);
+      await adminApi("/api/admin/logout", { method: "POST", body: "{}" });
     } catch { /* ignore */ }
-    setToken("");
-    setConnected(false);
-    setStatus({ kind: "info", text: "تم مسح الرمز من جلسة المتصفح." });
+    setSessionEmail(null);
+    setStatus({ kind: "info", text: "تم تسجيل الخروج." });
   };
 
   const pollDeployment = useCallback((sha: string) => {
@@ -372,9 +219,7 @@ export default function GitHubAdmin() {
     pollTimer.current = window.setInterval(async () => {
       tries += 1;
       try {
-        const checks = await github(token, `/repos/${OWNER}/${REPO}/commits/${sha}/check-runs`);
-        const runs: any[] = checks?.check_runs ?? [];
-        const vercel = runs.find(run => /vercel/i.test(run.name ?? ""));
+        const vercel = await adminApi(`/api/admin/deployment?sha=${sha}`);
         if (vercel?.status === "completed") {
           setDeployNote(
             vercel.conclusion === "success"
@@ -390,15 +235,15 @@ export default function GitHubAdmin() {
         if (pollTimer.current) window.clearInterval(pollTimer.current);
       }
     }, 10000);
-  }, [token]);
+  }, []);
 
-  const runCommit = async (busyKey: string, plan: CommitPlan, successText: string) => {
+  const runCommit = async (busyKey: string, operation: Operation, successText: string) => {
     setBusy(busyKey);
     setStatus(null);
     setDeployNote("");
     try {
-      const result = await commitAtomically(token, plan);
-      setOverlay(result.overlay);
+      const result = await adminApi("/api/admin/commit", { method: "POST", body: JSON.stringify({ operation }) });
+      setOverlay(normalizeOverlay(result.overlay));
       setStatus({ kind: "success", text: successText, commitUrl: result.url });
       pollDeployment(result.sha);
       return true;
@@ -413,7 +258,7 @@ export default function GitHubAdmin() {
   const uploadCertificate = async () => {
     if (!certFile) return setStatus({ kind: "error", text: "اختر ملف الشهادة أولاً." });
     if (!certTitle.trim()) return setStatus({ kind: "error", text: "اكتب عنوان الشهادة." });
-    if (certFile.size > MAX_CERT_BYTES) return setStatus({ kind: "error", text: "حجم الشهادة أكبر من 20MB. صغّر الملف وحاول مجدداً." });
+    if (certFile.size > MAX_CERT_BYTES) return setStatus({ kind: "error", text: "حجم الشهادة أكبر من 3MB. صغّر الملف وحاول مجدداً." });
     if (certVerifyUrl.trim() && !/^https:\/\//i.test(certVerifyUrl.trim())) {
       return setStatus({ kind: "error", text: "رابط التحقق يجب أن يبدأ بـ https://" });
     }
@@ -440,15 +285,7 @@ export default function GitHubAdmin() {
     const base64 = await fileToBase64(certFile);
     const ok = await runCommit(
       "certificate",
-      {
-        message: `feat: add certificate ${certificate.title}`,
-        files: [{ path: `${CERT_DIR}/${fileName}`, base64 }],
-        mutate: current => ({
-          ...current,
-          certificates: [...current.certificates.filter(item => item.id !== id), certificate],
-          hiddenCertificateIds: current.hiddenCertificateIds.filter(item => item !== id),
-        }),
-      },
+      { type: "addCertificate", certificate, path: `${CERT_DIR}/${fileName}`, base64 },
       "تم رفع الشهادة وحفظها في GitHub. ستظهر في صفحة الشهادات بعد اكتمال النشر.",
     );
     if (ok) {
@@ -461,24 +298,13 @@ export default function GitHubAdmin() {
 
   const uploadCv = async () => {
     if (!cvFile) return setStatus({ kind: "error", text: "اختر ملف السيرة الذاتية PDF أولاً." });
-    if (cvFile.size > MAX_CV_BYTES) return setStatus({ kind: "error", text: "حجم السيرة أكبر من 10MB." });
+    if (cvFile.size > MAX_CV_BYTES) return setStatus({ kind: "error", text: "حجم السيرة أكبر من 3MB." });
     const contentType = await detectContentType(cvFile);
     if (contentType !== "application/pdf") return setStatus({ kind: "error", text: "السيرة الذاتية يجب أن تكون ملف PDF صحيحاً." });
     const base64 = await fileToBase64(cvFile);
     const ok = await runCommit(
       "cv",
-      {
-        message: "feat: update CV from admin",
-        files: [{ path: CV_REPO_PATH, base64 }],
-        mutate: current => ({
-          ...current,
-          resume: {
-            fileUrl: CV_PUBLIC_URL,
-            fileName: "Mokhtar_CV.pdf",
-            updatedAt: new Date().toISOString(),
-          },
-        }),
-      },
+      { type: "updateCv", base64 },
       "تم استبدال السيرة الذاتية وحفظها في GitHub. سيعمل رابط التنزيل الحالي بالنسخة الجديدة بعد النشر.",
     );
     if (ok) setCvFile(null);
@@ -486,7 +312,7 @@ export default function GitHubAdmin() {
 
   const uploadDocument = async () => {
     if (!docFile) return setStatus({ kind: "error", text: "اختر الملف أولاً." });
-    if (docFile.size > MAX_DOC_BYTES) return setStatus({ kind: "error", text: "حجم الملف أكبر من 20MB." });
+    if (docFile.size > MAX_DOC_BYTES) return setStatus({ kind: "error", text: "حجم الملف أكبر من 3MB." });
     const contentType = await detectContentType(docFile);
     if (!contentType) return setStatus({ kind: "error", text: "الملفات العامة المدعومة هنا: PDF أو JPG أو PNG أو WebP." });
     const title = docTitle.trim() || docFile.name.replace(/\.[^.]+$/, "");
@@ -501,14 +327,7 @@ export default function GitHubAdmin() {
     const base64 = await fileToBase64(docFile);
     const ok = await runCommit(
       "document",
-      {
-        message: `feat: upload document ${title}`,
-        files: [{ path: `${UPLOAD_DIR}/${fileName}`, base64 }],
-        mutate: current => ({
-          ...current,
-          documents: [...current.documents.filter(item => item.id !== id), documentItem],
-        }),
-      },
+      { type: "addDocument", document: documentItem, path: `${UPLOAD_DIR}/${fileName}`, base64 },
       `تم رفع الملف. رابطه العام بعد النشر: ${documentItem.fileUrl}`,
     );
     if (ok) {
@@ -521,13 +340,7 @@ export default function GitHubAdmin() {
     if (!window.confirm(`إخفاء «${certificate.title}» من الموقع؟ لن يُحذف ملفها.`)) return;
     await runCommit(
       `hide-${certificate.id}`,
-      {
-        message: `feat: hide certificate ${certificate.title}`,
-        mutate: current =>
-          current.hiddenCertificateIds.includes(certificate.id)
-            ? null
-            : { ...current, hiddenCertificateIds: [...current.hiddenCertificateIds, certificate.id] },
-      },
+      { type: "hideCertificate", id: certificate.id },
       "تم إخفاء الشهادة. ستختفي من الموقع بعد اكتمال النشر.",
     );
   };
@@ -535,13 +348,7 @@ export default function GitHubAdmin() {
   const unhideCertificate = async (certificate: PortfolioCertificate) => {
     await runCommit(
       `unhide-${certificate.id}`,
-      {
-        message: `feat: show certificate ${certificate.title}`,
-        mutate: current => ({
-          ...current,
-          hiddenCertificateIds: current.hiddenCertificateIds.filter(id => id !== certificate.id),
-        }),
-      },
+      { type: "unhideCertificate", id: certificate.id },
       "تمت إعادة إظهار الشهادة بعد اكتمال النشر.",
     );
   };
@@ -553,15 +360,7 @@ export default function GitHubAdmin() {
       : null;
     await runCommit(
       `delete-${certificate.id}`,
-      {
-        message: `feat: delete certificate ${certificate.title}`,
-        deletes: repoPath ? [repoPath] : [],
-        mutate: current => ({
-          ...current,
-          certificates: current.certificates.filter(item => item.id !== certificate.id),
-          hiddenCertificateIds: current.hiddenCertificateIds.filter(id => id !== certificate.id),
-        }),
-      },
+      { type: "deleteCertificate", id: certificate.id, path: repoPath },
       "تم حذف الشهادة وملفها في commit واحد.",
     );
   };
@@ -570,14 +369,7 @@ export default function GitHubAdmin() {
     if (!window.confirm(`حذف «${documentItem.title}» وملفه نهائياً؟`)) return;
     await runCommit(
       `delete-doc-${documentItem.id}`,
-      {
-        message: `feat: delete document ${documentItem.title}`,
-        deletes: [`client/public${documentItem.fileUrl}`],
-        mutate: current => ({
-          ...current,
-          documents: current.documents.filter(item => item.id !== documentItem.id),
-        }),
-      },
+      { type: "deleteDocument", id: documentItem.id, path: `client/public${documentItem.fileUrl}` },
       "تم حذف الملف.",
     );
   };
@@ -602,17 +394,17 @@ export default function GitHubAdmin() {
   return (
     <div style={styles.page} dir="rtl" lang="ar">
       <main style={styles.wrap}>
-        <p style={{ ...styles.muted, margin: 0 }}>مختار البرتاني · إدارة ثابتة عبر GitHub</p>
+        <p style={{ ...styles.muted, margin: 0 }}>مختار البرتاني · إدارة مقيدة ببريد صاحب الموقع</p>
         <h1 style={styles.h1}>إدارة الشهادات والسيرة والملفات</h1>
         <p style={styles.muted}>
-          كل حفظ هنا يُنشئ commit في مستودع <b dir="ltr">mr1is/mokhtar</b> على فرع main،
-          ثم ينشر Vercel الموقع تلقائياً. لا يوجد خادم خلفي ولا قاعدة بيانات.
+          الدخول ببريد صاحب الموقع فقط عبر رابط سحري. كل حفظ يُنفَّذ خادمياً كـ commit
+          في مستودع <b dir="ltr">mr1is/mokhtar</b> على فرع main، ثم ينشر Vercel الموقع تلقائياً.
         </p>
         <div style={{ ...styles.row, marginBottom: 18 }}>
           <a href="/">الرئيسية</a>
           <a href="/certificates">صفحة الشهادات ({visibleCount} ظاهرة)</a>
-          <a href={`https://github.com/${OWNER}/${REPO}`} target="_blank" rel="noreferrer">المستودع</a>
-          {connected && <button type="button" style={styles.ghost} onClick={logout}>تسجيل الخروج ومسح الرمز</button>}
+          <a href="https://github.com/mr1is/mokhtar" target="_blank" rel="noreferrer">المستودع</a>
+          {connected && <button type="button" style={styles.ghost} onClick={logout}>تسجيل الخروج</button>}
         </div>
 
         {status && (
@@ -636,37 +428,32 @@ export default function GitHubAdmin() {
 
         {!connected ? (
           <section style={styles.card}>
-            <h2 style={styles.h2}>الدخول برمز GitHub</h2>
-            <ol style={{ lineHeight: 2, paddingInlineStart: 22 }}>
-              <li>
-                افتح{" "}
-                <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">
-                  إنشاء Fine-grained personal access token
-                </a>
-                .
-              </li>
-              <li>اختر Resource owner: حسابك، وRepository access: <b>Only select repositories</b> ثم مستودع <b dir="ltr">mokhtar</b> فقط.</li>
-              <li>في Permissions اختر <b>Contents: Read and write</b>. لا تمنح أي صلاحية أخرى.</li>
-              <li>اختر مدة انتهاء مناسبة، أنشئ الرمز، ثم الصقه هنا. لا ترسله في أي محادثة.</li>
-            </ol>
+            <h2 style={styles.h2}>الدخول ببريد صاحب الموقع فقط</h2>
             <p style={styles.muted}>
-              يُحفظ الرمز في <b>sessionStorage</b> لهذا التبويب فقط ويُمسح بإغلاقه أو بتسجيل الخروج،
-              ولا يُرسل إلا إلى <span dir="ltr">api.github.com</span>. لا تستخدم هذه الصفحة من جهاز مشترك.
+              اكتب بريدك، وسيتحقق الخادم أنه البريد الوحيد المسموح قبل إرسال رابط دخول
+              سحري صالح 15 دقيقة. أي بريد آخر لن تصله رسالة ولن يستطيع الرفع أو الحذف.
+              لا توجد كلمة مرور ولا رمز يُلصق هنا.
             </p>
-            <label style={styles.label} htmlFor="github-token">رمز GitHub</label>
+            {configured === false && (
+              <p style={{ ...styles.muted, color: "#a42318" }}>
+                الإعداد الخادمي لم يكتمل بعد في Vercel، لذلك الدخول معطّل بأمان حتى ضبط
+                البريد المسموح وخدمة إرسال البريد ورمز كتابة GitHub الخادمي.
+              </p>
+            )}
+            <label style={styles.label} htmlFor="admin-email">بريدك الإلكتروني</label>
             <input
-              id="github-token"
+              id="admin-email"
               style={styles.input}
-              type="password"
-              autoComplete="off"
+              type="email"
+              autoComplete="email"
               dir="ltr"
-              value={tokenInput}
-              onChange={event => setTokenInput(event.target.value)}
-              placeholder="github_pat_…"
+              value={email}
+              onChange={event => setEmail(event.target.value)}
+              placeholder="you@example.com"
             />
             <div style={{ marginTop: 16 }}>
-              <button type="button" style={styles.button} disabled={busy === "connect"} onClick={connect}>
-                {busy === "connect" ? "جارٍ التحقق…" : "التحقق والدخول"}
+              <button type="button" style={styles.button} disabled={busy === "connect"} onClick={requestLink}>
+                {busy === "connect" ? "جارٍ الإرسال…" : "إرسال رابط الدخول إلى بريدي"}
               </button>
             </div>
           </section>
@@ -694,7 +481,7 @@ export default function GitHubAdmin() {
               </div>
               <label style={styles.label} htmlFor="cert-verify">رابط تحقق اختياري</label>
               <input id="cert-verify" style={styles.input} dir="ltr" placeholder="https://…" value={certVerifyUrl} onChange={event => setCertVerifyUrl(event.target.value)} />
-              <label style={styles.label} htmlFor="cert-file">ملف الشهادة (PDF/JPG/PNG/WebP، حتى 20MB) *</label>
+              <label style={styles.label} htmlFor="cert-file">ملف الشهادة (PDF/JPG/PNG/WebP، حتى 3MB) *</label>
               <input id="cert-file" style={styles.input} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onChange={event => setCertFile(event.target.files?.[0] ?? null)} />
               <div style={{ marginTop: 16 }}>
                 <button type="button" style={styles.button} disabled={Boolean(busy)} onClick={uploadCertificate}>
@@ -709,7 +496,7 @@ export default function GitHubAdmin() {
                 الرابط الحالي: <a href={CV_PUBLIC_URL} target="_blank" rel="noreferrer" dir="ltr">{CV_PUBLIC_URL}</a>
                 {overlay.resume?.updatedAt ? ` · آخر تحديث من الإدارة: ${new Date(overlay.resume.updatedAt).toLocaleString("ar")}` : ""}
               </p>
-              <label style={styles.label} htmlFor="cv-file">ملف CV جديد (PDF، حتى 10MB)</label>
+              <label style={styles.label} htmlFor="cv-file">ملف CV جديد (PDF، حتى 3MB)</label>
               <input id="cv-file" style={styles.input} type="file" accept=".pdf,application/pdf" onChange={event => setCvFile(event.target.files?.[0] ?? null)} />
               <div style={{ marginTop: 16 }}>
                 <button type="button" style={styles.button} disabled={Boolean(busy)} onClick={uploadCv}>
@@ -723,7 +510,7 @@ export default function GitHubAdmin() {
               <p style={styles.muted}>لأي PDF أو صورة تريد رابطاً عاماً لها على موقعك. لن تظهر تلقائياً في الصفحات، وسيظهر رابطها هنا بعد الرفع.</p>
               <label style={styles.label} htmlFor="doc-title">عنوان الملف</label>
               <input id="doc-title" style={styles.input} value={docTitle} onChange={event => setDocTitle(event.target.value)} />
-              <label style={styles.label} htmlFor="doc-file">الملف (حتى 20MB)</label>
+              <label style={styles.label} htmlFor="doc-file">الملف (حتى 3MB)</label>
               <input id="doc-file" style={styles.input} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onChange={event => setDocFile(event.target.files?.[0] ?? null)} />
               <div style={{ marginTop: 16 }}>
                 <button type="button" style={styles.button} disabled={Boolean(busy)} onClick={uploadDocument}>
