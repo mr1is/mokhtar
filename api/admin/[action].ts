@@ -269,7 +269,12 @@ function planFromOperation(body: any): Plan {
   throw new Error("عملية غير معروفة.");
 }
 
+const magicLinkCooldown = new Map<string, number>();
+
 async function sendMagicLink(email: string): Promise<void> {
+  const now = Date.now();
+  if ((magicLinkCooldown.get(email) ?? 0) > now) return;
+  magicLinkCooldown.set(email, now + 60_000);
   const token = createSignedToken({ email, purpose: "login" }, 15 * 60);
   const link = `${SITE_URL}/api/admin/verify?token=${encodeURIComponent(token)}`;
   const response = await fetch("https://api.resend.com/emails", {
