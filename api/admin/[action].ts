@@ -11,7 +11,7 @@ import {
   sessionCookie,
   sessionEmail,
   verifyGoogleIdToken,
-} from "../_lib/adminAuth";
+} from "../_lib/adminAuth.js";
 
 const OWNER = "mr1is";
 const REPO = "mokhtar";
