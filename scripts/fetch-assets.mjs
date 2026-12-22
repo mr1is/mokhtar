@@ -24,14 +24,14 @@ const files = [
   ["/manus-storage/mokhtar-m-pwa-512_e044a296.png", "mokhtar-m-pwa-512_e044a296.png"],
   ["/manus-storage/mokhtar-m-pwa-maskable-512_2899e527.png", "mokhtar-m-pwa-maskable-512_2899e527.png"],
   [
-    "/manus-storage/portfolio/certificates/erStdmaLGJiw9jibWUNjibZ-1787354638989_e0ed5644.jpg",
+    "/manus-storage/portfolio/certificates/erStdmaLGJiw9jibWUNjbZ-1787354638989_e0ed5644.jpg",
     "certificates/dark-web-course_e0ed5644.jpg",
   ],
   [
-    "/manus-storage/portfolio/certificates/erStdmaLGJiw9jibWUNjibZ-1787354955922_3933b681.jpg",
+    "/manus-storage/portfolio/certificates/erStdmaLGJiw9jibWUNjbZ-1787354965922_3933b681.jpg",
     "certificates/instructional-design_3933b681.jpg",
   ],
-  ["/manus-storage/portfolio/resumes/erStdmaLGJiw9jibWUNjibZ-1796132178917_be6eea88.pdf", "resume/Moktar_CV1.pdf"],
+  ["/manus-storage/portfolio/resumes/erStdmaLGJiw9jibWUNjbZ-1796132178917_be6eea88.pdf", "resume/Moktar_CV1.pdf"],
 ];
 
 async function download(remotePath, localPath) {
@@ -73,6 +73,8 @@ const failed = results.filter(result => !result.ok);
 if (failed.length) {
   console.warn(`تحذير: ${failed.length} ملفًا لم يُنزَّل وسيبقى رابطه مكسورًا:`);
   for (const item of failed) console.warn(`  - ${item.localPath}: ${item.error}`);
+  // Fail the build instead of silently deploying broken asset links.
+  process.exitCode = 1;
 } else {
   console.log("portfolio assets ready");
 }

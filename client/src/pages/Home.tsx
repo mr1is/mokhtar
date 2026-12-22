@@ -225,7 +225,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="project-section" id="experience" aria-labelledby="project-title">
+        <section className="project-section" id="work" aria-labelledby="project-title">
           <div className="project-heading">
             <SectionLabel number="03" label={copy.project.section} />
             <p>{copy.project.description}</p>
@@ -246,7 +246,7 @@ export default function Home() {
           </article>
         </section>
 
-        <section className="career-section" aria-labelledby="career-title">
+        <section className="career-section" id="experience" aria-labelledby="career-title">
           <div className="career-title-block">
             <SectionLabel number="04" label={copy.career.section} />
             <h2 id="career-title">{renderLines(copy.career.title)}</h2>
