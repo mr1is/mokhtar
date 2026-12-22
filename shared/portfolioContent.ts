@@ -159,6 +159,18 @@ export const defaultPortfolioContent: PortfolioContent = {
       contentType: "application/pdf",
     },
     {
+      id: "shiraa-2026-hackathon",
+      category: "shiraa",
+      verifyUrl: "https://forms.edumc.nl/verify/SHR-2026-HK-0001",
+      title: "شهادة إتمام هاكاثون شِراع 2026 · مشروع أثر",
+      titleTranslations: { ar: "شهادة إتمام هاكاثون شِراع 2026 · مشروع أثر", en: "Shiraa 2026 Hackathon Completion Certificate · Athar Project" },
+      fileUrl: "/assets/portfolio/certificates/shiraa-2026-hackathon.pdf",
+      issuedBy: "شِراع 2026 · EMC · فريق الميم · مسار التعليم والتعلّم",
+      issuedByTranslations: { ar: "شِراع 2026 · EMC · فريق الميم · مسار التعليم والتعلّم", en: "Shiraa 2026 · EMC · Al-Meem Team · Education & Learning Track" },
+      year: "2026",
+      contentType: "application/pdf",
+    },
+    {
       id: "shiraa-2026-webinar",
       category: "shiraa",
       verifyUrl: "https://forms.edumc.nl/verify/SHR-2026-W01-0245",
