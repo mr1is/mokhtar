@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برومبت السيرة الذاتية — مختار البرتاني</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
+<style>
+:root{--navy:#0f1a34;--cream:#f7f1e6;--gold:#c89628;--ink:#1b2a4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Thmanyah Sans",system-ui,sans-serif;line-height:1.9}
+header{background:var(--navy);color:var(--cream);padding:56px 20px;text-align:center;border-bottom:6px solid var(--gold)}
+header h1{font-family:"Thmanyah Serif Display",serif;font-size:clamp(30px,6vw,52px);margin:0 0 12px}
+header p{margin:0;color:var(--gold);font-size:clamp(16px,2.6vw,22px)}
+main{max-width:860px;margin:0 auto;padding:36px 20px 64px}
+.card{background:#fff;border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(15,26,52,.08);border:1px solid #e8dfcd}
+.card h2{font-family:"Thmanyah Serif Display",serif;color:var(--navy);margin-top:0;font-size:26px}
+pre{white-space:pre-wrap;word-wrap:break-word;font-family:"Thmanyah Sans",system-ui,sans-serif;font-size:17px;background:#fbf8f1;border:1px dashed #d9c9a5;border-radius:14px;padding:20px;margin:0 0 18px}
+button{background:var(--navy);color:var(--cream);border:0;border-radius:999px;padding:14px 30px;font-family:"Thmanyah Sans",sans-serif;font-size:18px;cursor:pointer;transition:.2s}
+button:hover{background:#22325c}
+button.ok{background:var(--gold);color:var(--navy)}
+.steps{display:grid;gap:14px;margin:28px 0 0;padding:0;list-style:none}
+.steps li{background:#fff;border-radius:16px;padding:18px 20px;border:1px solid #e8dfcd;display:flex;gap:14px;align-items:flex-start}
+.steps b{background:var(--gold);color:var(--navy);border-radius:50%;width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;font-size:18px}
+footer{text-align:center;padding:30px 20px;color:#6b5c3e;font-size:15px}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <h1>برومبت السيرة الذاتية</h1>
+  <p>انسخه وارسله لأي مساعد ذكاء اصطناعي، وعبّي معلوماتك</p>
+</header>
+<main>
+  <div class="card">
+    <h2>البرومبت</h2>
+    <pre id="prompt">أنت خبير في كتابة السير الذاتية. حوّل المعلومات التالية إلى سيرة ذاتية احترافية بالعربية، مناسبة لأنظمة التوظيف (ATS)، بترتيب واضح:
+
+١) بيانات شخصية: الاسم، التخصص، المدينة، الجوال، البريد، ورابط LinkedIn أو البورتفوليو إن وجد.
+٢) ملخص مهني من ثلاثة أسطر.
+٣) المهارات، مصنّفة: تقنية / شخصية.
+٤) المشاريع: اسم المشروع، التقنيات، وما أنجزته فيه بالأرقام إن أمكن.
+٥) التعليم والشهادات.
+٦) اللغات والدورات.
+
+الشروط:
+- صفحة واحدة فقط، عناوين واضحة ونقاط قصيرة تبدأ بفعل.
+- لا تختلق أي معلومة غير موجودة، ولا تبالغ.
+- أعطني النسخة النهائية جاهزة للنسخ.
+- ثم حوّلها إلى ملف PDF مرتب بخط عربي واضح.
+
+معلوماتي:
+[اكتب هنا: الاسم، الجامعة والتخصص، المشاريع، المهارات، الشهادات، رقمك وبريدك]</pre>
+    <button id="copy">انسخ البرومبت</button>
+  </div>
+  <ul class="steps">
+    <li><b>١</b><div>انسخ البرومبت والصقه في شات جي بي تي أو جيميني.</div></li>
+    <li><b>٢</b><div>عبّي معلوماتك مكان السطر الأخير: الاسم، الجامعة والتخصص، المشاريع، المهارات، الشهادات، رقمك وبريدك.</div></li>
+    <li><b>٣</b><div>بعد ما يطلع النص، اطلب منه يحوّله PDF — أو الصقه في مستندات قوقل ونزّله PDF.</div></li>
+  </ul>
+</main>
+<footer>من الجوال · <a href="https://www.instagram.com/mr1is">@mr1is</a></footer>
+<script>
+const btn=document.getElementById('copy');
+btn.addEventListener('click',async()=>{
+  const text=document.getElementById('prompt').innerText;
+  try{await navigator.clipboard.writeText(text);}catch(e){
+    const r=document.createRange();r.selectNode(document.getElementById('prompt'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');
+  }
+  btn.textContent='تم النسخ ✓';btn.classList.add('ok');
+  setTimeout(()=>{btn.textContent='انسخ البرومبت';btn.classList.remove('ok');},2000);
+});
+</script>
+</body>
+</html>
