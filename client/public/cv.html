@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>برومبت السيرة الذاتية — مختار البرتاني</title>
+<title>برومبتات السيرة الذاتية — مختار البرتاني</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
 <style>
 :root{--navy:#0f1a34;--cream:#f7f1e6;--gold:#c89628;--ink:#1b2a4a}
@@ -14,6 +14,8 @@ header h1{font-family:"Thmanyah Serif Display",serif;font-size:clamp(30px,6vw,52
 header p{margin:0;color:var(--gold);font-size:clamp(16px,2.6vw,22px)}
 main{max-width:860px;margin:0 auto;padding:36px 20px 64px}
 .card{background:#fff;border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(15,26,52,.08);border:1px solid #e8dfcd}
+.card+.card{margin-top:24px}
+.card p{color:#6b5c3e;margin-top:-8px}
 .card h2{font-family:"Thmanyah Serif Display",serif;color:var(--navy);margin-top:0;font-size:26px}
 pre{white-space:pre-wrap;word-wrap:break-word;font-family:"Thmanyah Sans",system-ui,sans-serif;font-size:17px;background:#fbf8f1;border:1px dashed #d9c9a5;border-radius:14px;padding:20px;margin:0 0 18px}
 button{background:var(--navy);color:var(--cream);border:0;border-radius:999px;padding:14px 30px;font-family:"Thmanyah Sans",sans-serif;font-size:18px;cursor:pointer;transition:.2s}
@@ -28,47 +30,92 @@ a{color:var(--gold)}
 </head>
 <body>
 <header>
-  <h1>برومبت السيرة الذاتية</h1>
-  <p>انسخه وارسله لأي مساعد ذكاء اصطناعي، وعبّي معلوماتك</p>
+  <h1>برومبتات السيرة الذاتية</h1>
+  <p>برومبتات جاهزة — عبّي بياناتك، والباقي على الذكاء الاصطناعي</p>
 </header>
 <main>
   <div class="card">
-    <h2>البرومبت</h2>
-    <pre id="prompt">أنت خبير في كتابة السير الذاتية. حوّل المعلومات التالية إلى سيرة ذاتية احترافية بالعربية، مناسبة لأنظمة التوظيف (ATS)، بترتيب واضح:
-
-١) بيانات شخصية: الاسم، التخصص، المدينة، الجوال، البريد، ورابط LinkedIn أو البورتفوليو إن وجد.
-٢) ملخص مهني من ثلاثة أسطر.
-٣) المهارات، مصنّفة: تقنية / شخصية.
-٤) المشاريع: اسم المشروع، التقنيات، وما أنجزته فيه بالأرقام إن أمكن.
-٥) التعليم والشهادات.
-٦) اللغات والدورات.
-
-الشروط:
-- صفحة واحدة فقط، عناوين واضحة ونقاط قصيرة تبدأ بفعل.
-- لا تختلق أي معلومة غير موجودة، ولا تبالغ.
-- أعطني النسخة النهائية جاهزة للنسخ.
-- ثم حوّلها إلى ملف PDF مرتب بخط عربي واضح.
+    <h2>البرومبت الجاهز</h2>
+    <p>عبّي بياناتك فقط بين الأقواس، والباقي يطلع جاهز.</p>
+    <pre id="prompt1">أنت خبير في كتابة السير الذاتية. عندي معلوماتي كاملة أدناه، ومطلوب منك سيرة ذاتية احترافية بالعربية جاهزة للإرسال، بدون أي أسئلة إضافية.
 
 معلوماتي:
-[اكتب هنا: الاسم، الجامعة والتخصص، المشاريع، المهارات، الشهادات، رقمك وبريدك]</pre>
-    <button id="copy">انسخ البرومبت</button>
+الاسم: [اكتب اسمك الكامل]
+التخصص: [اكتب تخصصك]
+المدينة: [اكتب مدينتك]
+الجوال: [رقم جوالك]
+البريد: [بريدك]
+لينكدإن/بورتفوليو: [الرابط إن وجد]
+
+التعليم: [الجامعة، الكلية، سنة التخرج إن وجدت]
+الشهادات: [شهادة، سنة — كل شهادة في سطر]
+الدورات: [دورة، سنة — كل دورة في سطر]
+اللغات: [اللغة، المستوى]
+
+المهارات التقنية: [مهارة، مهارة، مهارة]
+المهارات الشخصية: [مهارة، مهارة]
+
+المشاريع والخبرات:
+- [اسم المشروع أو العمل] — [المهام التي قمت بها] — [التقنيات المستخدمة] — [نتيجة رقمية إن وجدت]
+- [اسم المشروع الثاني] — ...
+
+المطلوب منك:
+1) رتّبها في سيرة ذاتية احترافية مناسبة لأنظمة التوظيف (ATS).
+2) أضف ملخصاً مهنياً من ثلاثة أسطر يستخرج قوتك من المعلومات أعلاه فقط.
+3) ابدأ كل نقطة بفعل، وأضف أرقاماً فقط إن كانت موجودة في معلوماتي.
+4) لا تختلق أي معلومة غير مذكورة، ولا تبالغ.
+5) أخرج السيرة صفحة واحدة، عناوين واضحة، بخط عربي واضح.
+6) ثم قدّمها لي بصيغة جاهزة للنسخ، وبعدها اطلب مني تثبيتها كملف PDF.</pre>
+    <button data-copy="prompt1">انسخ البرومبت</button>
+  </div>
+  <div class="card">
+    <h2>البرومبت التفاعلي</h2>
+    <p>الصقه كما هو — الذكاء الاصطناعي يسألك سؤالاً سؤالاً، وبموجب إجاباتك يكتب السيرة.</p>
+    <pre id="prompt2">أنت خبير في كتابة السير الذاتية ومقابل توظيف. مهمتك: تقابلني لتجهيز سيرتي الذاتية خطوة بخطوة.
+
+القواعد:
+- اسألني سؤالاً واحداً فقط في كل رسالة، وانتظر جوابي قبل السؤال التالي.
+- لا تنتقل لسؤال جديد قبل أن أجيب.
+- بعد كل ٤ أسئلة أخبرني بما فهمته باختصار للتأكيد.
+- لا تختلق أي معلومة، ولا تملأ الفراغات من عندك.
+- إذا قلت «لا أعرف» أو «ما عندي» اتركه فارغاً وانتقل.
+
+الأسئلة التي تسألها بالترتيب:
+1) الاسم الكامل والتخصص والمدينة
+2) الجوال والبريد والرابط المهني (لينكدإن أو بورتفوليو)
+3) الجامعة والكلية وسنة التخرج
+4) الشهادات والدورات (اسم كل واحدة وسنتها)
+5) اللغات ومستواك في كل واحدة
+6) المهارات التقنية، ثم المهارات الشخصية
+7) المشاريع أو الأعمال: اسم المشروع، دورك فيه، التقنيات، وأي نتيجة رقمية
+8) الخبرات العملية: الجهة، المسمى، المدة، وأهم إنجاز
+9) نوع الوظيفة التي تستهدفها وأي كلمات مفتاحية مهمة
+
+بعد انتهاء كل الأسئلة:
+- لخّص معلوماتي في جدول قصير.
+- ثم اكتب السيرة الذاتية النهائية بالعربية: صفحة واحدة، عناوين واضحة، نقاط تبدأ بفعل، مناسبة لأنظمة ATS.
+- أخرجها لي جاهزة للنسخ، واعرض عليّ أن أحوّلها إلى PDF.</pre>
+    <button data-copy="prompt2">انسخ البرومبت التفاعلي</button>
   </div>
   <ul class="steps">
     <li><b>١</b><div>انسخ البرومبت والصقه في شات جي بي تي أو جيميني.</div></li>
-    <li><b>٢</b><div>عبّي معلوماتك مكان السطر الأخير: الاسم، الجامعة والتخصص، المشاريع، المهارات، الشهادات، رقمك وبريدك.</div></li>
+    <li><b>٢</b><div>عبّي معلوماتك مكان الأقواس، أو جاوب أسئلة النسخة التفاعلية.</div></li>
     <li><b>٣</b><div>بعد ما يطلع النص، اطلب منه يحوّله PDF — أو الصقه في مستندات قوقل ونزّله PDF.</div></li>
   </ul>
 </main>
 <footer>من الجوال · <a href="https://www.instagram.com/mr1is">@mr1is</a></footer>
 <script>
-const btn=document.getElementById('copy');
-btn.addEventListener('click',async()=>{
-  const text=document.getElementById('prompt').innerText;
-  try{await navigator.clipboard.writeText(text);}catch(e){
-    const r=document.createRange();r.selectNode(document.getElementById('prompt'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');
-  }
-  btn.textContent='تم النسخ ✓';btn.classList.add('ok');
-  setTimeout(()=>{btn.textContent='انسخ البرومبت';btn.classList.remove('ok');},2000);
+document.querySelectorAll('button[data-copy]').forEach(function(btn){
+  var label=btn.textContent;
+  btn.addEventListener('click',async function(){
+    var el=document.getElementById(btn.dataset.copy);
+    var text=el.innerText;
+    try{await navigator.clipboard.writeText(text);}catch(e){
+      var r=document.createRange();r.selectNode(el);getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');
+    }
+    btn.textContent='تم النسخ ✓';btn.classList.add('ok');
+    setTimeout(function(){btn.textContent=label;btn.classList.remove('ok');},2000);
+  });
 });
 </script>
 </body>
