@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حوّل نص السيرة إلى PDF — مختار البرتاني</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
+<style>
+:root{--navy:#0f1a34;--cream:#f7f1e6;--gold:#c89628;--ink:#1b2a4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Thmanyah Sans",system-ui,sans-serif;line-height:1.8}
+header{background:var(--navy);color:var(--cream);padding:40px 20px;text-align:center;border-bottom:6px solid var(--gold)}
+header h1{font-family:"Thmanyah Serif Display",serif;font-size:clamp(26px,5vw,44px);margin:0 0 8px}
+header p{margin:0;color:var(--gold);font-size:clamp(15px,2.4vw,20px)}
+main{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+.wrap{background:#fff;border-radius:18px;border:1px solid #e8dfcd;padding:20px;box-shadow:0 8px 24px rgba(15,26,52,.07)}
+textarea{width:100%;min-height:260px;border:1px dashed #d9c9a5;border-radius:12px;padding:16px;font-family:"Thmanyah Sans",sans-serif;font-size:16px;line-height:1.8;background:#fbf8f1;color:var(--ink)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+button{background:var(--navy);color:var(--cream);border:0;border-radius:999px;padding:13px 26px;font-family:"Thmanyah Sans",sans-serif;font-size:17px;cursor:pointer}
+button.alt{background:var(--gold);color:var(--navy)}
+.hint{color:#6b5c3e;font-size:15px;margin:10px 0 0}
+#paper{background:#fff;width:210mm;min-height:297mm;margin:26px auto;padding:20mm 18mm;box-shadow:0 10px 30px rgba(0,0,0,.12);border-radius:4px}
+#paper h1{font-family:"Thmanyah Serif Display",serif;font-size:26px;color:var(--navy);margin:0 0 4px;text-align:center}
+#paper h2{font-size:16px;color:var(--navy);border-bottom:1.5px solid var(--gold);padding-bottom:3px;margin:16px 0 8px}
+#paper p{margin:0 0 6px;font-size:13.5px}
+#paper ul{margin:0 0 8px;padding-right:20px}
+#paper li{font-size:13.5px;margin-bottom:4px}
+@media print{
+  body{background:#fff}
+  header,main,.wrap{display:none!important}
+  #paper{box-shadow:none;margin:0;width:auto;min-height:auto;padding:0}
+  @page{size:A4;margin:15mm 14mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>نص سيرتك ← PDF عربي سليم</h1>
+  <p>الصق النص هنا، واضغط طباعة، واختر «حفظ كـ PDF»</p>
+</header>
+<main>
+  <div class="wrap">
+    <textarea id="src" placeholder="الصق هنا نص السيرة الذاتية كما طلع من شات جي بي تي أو جيميني..."></textarea>
+    <p class="hint">السطور اللي تبدأ بـ <b>##</b> تطلع عنوان قسم، والسطور اللي تبدأ بـ <b>-</b> تطلع نقاط.</p>
+    <div class="btns">
+      <button id="make">اعرض السيرة</button>
+      <button id="print" class="alt">طباعة / حفظ PDF</button>
+    </div>
+  </div>
+  <div id="paper"></div>
+</main>
+<script>
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function render(){
+  var txt=document.getElementById('src').value||'';
+  var lines=txt.split(/\r?\n/); var out=[]; var inList=false;
+  function closeList(){ if(inList){ out.push('</ul>'); inList=false; } }
+  lines.forEach(function(raw){
+    var l=raw.trim();
+    if(!l){ closeList(); return; }
+    if(l.indexOf('##')===0){ closeList(); out.push('<h2>'+esc(l.replace(/^#+/,'').trim())+'</h2>'); return; }
+    if(l.charAt(0)==='-'||l.charAt(0)==='•'||l.indexOf('* ')==0){ if(!inList){ out.push('<ul>'); inList=true; } out.push('<li>'+esc(l.replace(/^[-•*]\s*/,''))+'</li>'); return; }
+    closeList();
+    if(out.length===0){ out.push('<h1>'+esc(l)+'</h1>'); return; }
+    out.push('<p>'+esc(l)+'</p>');
+  });
+  closeList();
+  document.getElementById('paper').innerHTML=out.join('');
+}
+document.getElementById('make').addEventListener('click',render);
+document.getElementById('print').addEventListener('click',function(){render();setTimeout(function(){window.print();},150);});
+</script>
+</body>
+</html>
