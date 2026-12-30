@@ -15,7 +15,7 @@ describe("legacy portfolio domain redirect", () => {
 
   it("does not redirect the official site or development previews", () => {
     expect(
-      getCanonicalPortfolioUrl({ hostname: "mokhtarfolio-kpzbzpzq.manus.space", pathname: "/", search: "", hash: "" }),
+      getCanonicalPortfolioUrl({ hostname: "mokhtar-albartani.vercel.app", pathname: "/", search: "", hash: "" }),
     ).toBeNull();
     expect(
       getCanonicalPortfolioUrl({ hostname: "localhost", pathname: "/", search: "", hash: "" }),
